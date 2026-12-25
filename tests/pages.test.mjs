@@ -13,7 +13,7 @@ const pages = readdirSync(docs).filter((f) => f.endsWith('.html')).sort();
 const CSP = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/;
 
 test('every page has the same security policy, the menu and one script that exists', () => {
-  assert.deepEqual(pages, ['event.html', 'index.html', 'join.html', 'me.html']);
+  assert.deepEqual(pages, ['event.html', 'index.html', 'join.html', 'me.html', 'resources.html']);
   const policies = new Set();
   for (const page of pages) {
     const html = readFileSync(join(docs, page), 'utf8');
@@ -21,7 +21,7 @@ test('every page has the same security policy, the menu and one script that exis
     assert.ok(csp, `${page} has no security policy`);
     policies.add(csp[1]);
     assert.match(csp[1], /script-src 'self';/, `${page}: scripts come only from this site`);
-    for (const link of ['href="./"', 'href="me.html"', 'href="join.html"']) {
+    for (const link of ['href="./"', 'href="me.html"', 'href="resources.html"', 'href="join.html"']) {
       assert.ok(html.includes(link), `${page}: the menu has ${link}`);
     }
     const scripts = [...html.matchAll(/<script type="module" src="([^"]+)"><\/script>/g)].map((m) => m[1]);

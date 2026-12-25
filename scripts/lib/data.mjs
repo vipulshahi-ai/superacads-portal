@@ -1,11 +1,13 @@
 // Reads and checks the seed CSVs in content/, and builds docs/data/events.json.
 
 import { STAGE_TYPES, TRACKS, isIsoDate } from '../../docs/assets/deadlines.js';
+import { KINDS, LEVELS } from '../../docs/assets/library.js';
 
 export const EVENT_COLUMNS = ['event_id', 'name', 'track', 'website', 'who_can_apply', 'team_min', 'team_max', 'money', 'summary', 'playbook_link', 'owner', 'status'];
 export const STAGE_COLUMNS = ['stage_id', 'event_id', 'stage', 'label', 'opens_on', 'closes_on', 'date_status', 'source_link', 'checked_on'];
 // Columns the public pages may show. Keep in step with PUBLIC_EVENT_COLUMNS in apps-script/Code.gs.
 export const PUBLIC_EVENT_COLUMNS = EVENT_COLUMNS.filter((c) => c !== 'owner');
+export const RESOURCE_COLUMNS = ['resource_id', 'title', 'track', 'kind', 'level', 'link', 'summary', 'checked_on'];
 export const EVENT_STATUSES = ['active', 'hidden'];
 export const DATE_STATUSES = ['official', 'expected'];
 
@@ -118,6 +120,43 @@ export function validate(events, stages) {
     if (s.source_link && !isHttps(s.source_link)) problems.push(`${where}: source_link must start with https://`);
   });
   return problems;
+}
+
+/**
+ * Checks content/resources.csv. A template has no link: its text is docs/templates/(resource_id).md,
+ * and `templateIds` lists the files that exist.
+ */
+export function validateResources(resources, templateIds) {
+  const problems = lineBreaks(resources, 'resources.csv', 'resource_id');
+  const ids = new Set();
+  resources.forEach((r, i) => {
+    const where = `resources.csv row ${i + 2} (${r.resource_id || 'no id'})`;
+    if (!ID_RE.test(r.resource_id)) problems.push(`${where}: resource_id must use a to z, 0 to 9 and dashes`);
+    if (ids.has(r.resource_id)) problems.push(`${where}: resource_id is used twice`);
+    ids.add(r.resource_id);
+    if (!r.title) problems.push(`${where}: title is empty`);
+    if (!r.summary) problems.push(`${where}: summary is empty`);
+    if (!Object.hasOwn(TRACKS, r.track)) problems.push(`${where}: track must be one of ${Object.keys(TRACKS).join(', ')}`);
+    if (!Object.hasOwn(KINDS, r.kind)) problems.push(`${where}: kind must be one of ${Object.keys(KINDS).join(', ')}`);
+    if (!Object.hasOwn(LEVELS, r.level)) problems.push(`${where}: level must be one of ${Object.keys(LEVELS).join(', ')}`);
+    if (!isIsoDate(r.checked_on)) problems.push(`${where}: checked_on must be a date like 2027-03-15`);
+    if (r.kind === 'template') {
+      if (r.link) problems.push(`${where}: a template has no link`);
+      if (!templateIds.includes(r.resource_id)) problems.push(`${where}: docs/templates/${r.resource_id}.md is missing`);
+    } else if (!isHttps(r.link)) {
+      problems.push(`${where}: link must start with https://`);
+    }
+  });
+  const templates = new Set(resources.filter((r) => r.kind === 'template').map((r) => r.resource_id));
+  for (const id of templateIds) {
+    if (!templates.has(id)) problems.push(`docs/templates/${id}.md has no template row in resources.csv`);
+  }
+  return problems;
+}
+
+/** The JSON the Resources page reads. */
+export function buildResources(resources) {
+  return { resources: resources.map((r) => pick(r, RESOURCE_COLUMNS)) };
 }
 
 const pick = (row, columns) => Object.fromEntries(columns.map((c) => [c, row[c] ?? '']));

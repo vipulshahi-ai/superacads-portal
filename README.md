@@ -16,10 +16,11 @@ Google Sheet "SuperAcads DB"  (private: faculty mentors only)
  ├─ Funnel                     (fills itself: students per event at each step, for mentors)
  └─ CheckIns and other tabs    (never leave the sheet)
 
-content/*.csv ──► docs/data/events.json   (saved copy: the website uses it when the sheet is not reachable)
+content/events.csv, stages.csv ──► docs/data/events.json     (saved copy: the website uses it when the sheet is not reachable)
+content/resources.csv ─────────► docs/data/resources.json  (Resources page: lives only on GitHub, not in the sheet)
 ```
 
-The Google Sheet is the source of truth. The CSV files in `content/` only seed a new sheet.
+The Google Sheet is the source of truth. `events.csv` and `stages.csv` only seed a new sheet. The resource library is different: it lives only on GitHub.
 
 ## Start here
 
@@ -31,7 +32,8 @@ Follow [SETUP.md](SETUP.md). It takes about 30 minutes.
 | --- | --- |
 | `docs/` | The website. GitHub Pages serves this folder. |
 | `docs/events/` | Playbooks: one Markdown file per event, named after its `event_id`, for example `gsoc.md`. |
-| `content/` | Seed data: `events.csv` and `stages.csv`. |
+| `docs/templates/` | Templates that students copy: one Markdown file per template, named after its `resource_id`. |
+| `content/` | Seed data: `events.csv` and `stages.csv`. Also `resources.csv`, the resource library. |
 | `apps-script/` | The Google Apps Script code: `Code.gs` (tabs, events feed, menu), `Portal.gs` (sign-up, tracker, sessions) and `Login.gs` (passwords). |
 | `sheet/` | The Excel file for the first copy of the sheet, and the script that builds it. |
 | `scripts/` | Build and check scripts for the data. |
@@ -45,6 +47,8 @@ Follow [SETUP.md](SETUP.md). It takes about 30 minutes.
 | Add an event | Add a row in Events, then its rows in Stages. Click **SuperAcads > Check the data**. |
 | Hide an event | Set `status` to `hidden` in Events. |
 | Add a playbook | Add `docs/events/(event_id).md`. Write short steps in simple English. |
+| Add a resource | Add a row in `content/resources.csv`. Open the link first to check it. Run `npm run build` and commit. |
+| Add a template | Add a row with kind `template` and no link. Add `docs/templates/(resource_id).md`. Run `npm run build` and commit. |
 | Give a student a mentor or a level | Edit `mentor_email` or `level` in Students. Students cannot change these. |
 | See who is at which step | Open the Funnel tab. |
 
@@ -69,8 +73,8 @@ You need Node 20 or later. There are no packages to install.
 | --- | --- |
 | `npm test` | Runs all tests, including the Apps Script code with stand-ins for the Google services. |
 | `npm run dev` | Runs the whole portal at http://localhost:8787 with a pretend sheet in memory. Open `/dev/sign-in?email=student@example.com` to sign in as a test student, or use the real sign-in and read the emails at `/dev/outbox`. |
-| `npm run check` | Checks the CSV files and that `docs/data/events.json` is up to date. |
-| `npm run build` | Rebuilds `docs/data/events.json` from the CSV files. |
+| `npm run check` | Checks the CSV files and that the JSON files in `docs/data/` are up to date. |
+| `npm run build` | Rebuilds the JSON files in `docs/data/` from the CSV files. |
 | `npm run template` | Rebuilds `sheet/superacads-db.xlsx` (needs Python 3 and openpyxl). |
 | `npm run serve` | Serves the website at http://localhost:8000. |
 
@@ -90,5 +94,6 @@ The tabs, columns and dropdown lists are defined once, in `apps-script/Code.gs`.
 | --- | --- |
 | Phase 1, weeks 1 and 2 | Repo, sheet, events feed, calendar with days left, event pages. **Done.** |
 | Phase 1, week 3 | Join form and registration tracker and sign-in (**built**). Daily digest email. |
+| Resource library | Courses, practice, guides, tools and templates on the Resources page. **Done.** |
 | Phase 1, week 4 | Test with 20 students. |
 | Later phases | Weekly check-ins, mentors, feedback, help tickets, points and the contest tracker. |

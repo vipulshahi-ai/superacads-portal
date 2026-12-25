@@ -1,0 +1,294 @@
+{
+  "resources": [
+    {
+      "resource_id": "first-contributions",
+      "title": "First Contributions",
+      "track": "open-source",
+      "kind": "practice",
+      "level": "start",
+      "link": "https://github.com/firstcontributions/first-contributions",
+      "summary": "Make your first pull request on a practice project. It shows each step: fork, clone, branch, commit and push.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "learn-git-branching",
+      "title": "Learn Git Branching",
+      "track": "open-source",
+      "kind": "practice",
+      "level": "start",
+      "link": "https://learngitbranching.js.org/",
+      "summary": "Learn Git in your browser. You type commands and see the branches move.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "how-to-contribute",
+      "title": "How to contribute to open source",
+      "track": "open-source",
+      "kind": "guide",
+      "level": "start",
+      "link": "https://opensource.guide/how-to-contribute/",
+      "summary": "How to find a project, talk to its team and send your first change.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "good-first-issue",
+      "title": "Good First Issue",
+      "track": "open-source",
+      "kind": "tool",
+      "level": "start",
+      "link": "https://goodfirstissue.dev/",
+      "summary": "Find beginner issues in popular projects. Pick your programming language first.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "github-contributing",
+      "title": "Contributing to open source on GitHub",
+      "track": "open-source",
+      "kind": "guide",
+      "level": "start",
+      "link": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source",
+      "summary": "GitHub's own guide to finding a project and sending a pull request.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "pro-git",
+      "title": "Pro Git book",
+      "track": "open-source",
+      "kind": "guide",
+      "level": "next",
+      "link": "https://git-scm.com/book/en/v2",
+      "summary": "The full Git book. Read chapters 1 to 3 first.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "gsoc-proposal-guide",
+      "title": "GSoC guide: writing a proposal",
+      "track": "open-source",
+      "kind": "guide",
+      "level": "next",
+      "link": "https://google.github.io/gsocguides/student/writing-a-proposal",
+      "summary": "The parts of a good GSoC proposal. Read it before you use our proposal template.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "usaco-guide",
+      "title": "USACO Guide",
+      "track": "coding",
+      "kind": "course",
+      "level": "start",
+      "link": "https://usaco.guide/",
+      "summary": "A free step-by-step path for competitive programming. Start with Bronze.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "codeforces-edu",
+      "title": "Codeforces EDU",
+      "track": "coding",
+      "kind": "course",
+      "level": "next",
+      "link": "https://codeforces.com/edu/courses",
+      "summary": "Lessons with practice problems on Codeforces. Some lessons come from ITMO University.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "cses",
+      "title": "CSES Problem Set",
+      "track": "coding",
+      "kind": "practice",
+      "level": "start",
+      "link": "https://cses.fi/problemset/",
+      "summary": "About 400 problems sorted by topic. Start with Introductory Problems.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "cp-algorithms",
+      "title": "CP-Algorithms",
+      "track": "coding",
+      "kind": "guide",
+      "level": "next",
+      "link": "https://cp-algorithms.com/",
+      "summary": "Clear articles on the algorithms and data structures that contests use.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "visualgo",
+      "title": "VisuAlgo",
+      "track": "coding",
+      "kind": "tool",
+      "level": "start",
+      "link": "https://visualgo.net/en",
+      "summary": "Watch algorithms and data structures work as animations.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "mlh-first-hackathon",
+      "title": "Your first hackathon (MLH)",
+      "track": "hackathons",
+      "kind": "guide",
+      "level": "start",
+      "link": "https://blog.mlh.com/your-first-hackathon-10-07-2013",
+      "summary": "Major League Hacking explains what happens at a hackathon and how to prepare.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "kaggle-learn",
+      "title": "Kaggle Learn",
+      "track": "data-ai",
+      "kind": "course",
+      "level": "start",
+      "link": "https://www.kaggle.com/learn",
+      "summary": "Free short courses: Python, Pandas, data visualization and machine learning.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "ml-crash-course",
+      "title": "Google Machine Learning Crash Course",
+      "track": "data-ai",
+      "kind": "course",
+      "level": "start",
+      "link": "https://developers.google.com/machine-learning/crash-course",
+      "summary": "Videos, visuals and exercises on machine learning. Take any module on its own.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "fastai",
+      "title": "Practical Deep Learning for Coders (fast.ai)",
+      "track": "data-ai",
+      "kind": "course",
+      "level": "next",
+      "link": "https://course.fast.ai/",
+      "summary": "A free deep learning course. You need about one year of coding experience.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "wqu-statistics",
+      "title": "Statistics Essentials (WorldQuant University)",
+      "track": "quant",
+      "kind": "course",
+      "level": "start",
+      "link": "https://www.wqu.edu/programs/essential-courses/statistics",
+      "summary": "A free course from averages to regression. You take a short admission test first.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "mit-probability",
+      "title": "Probability (MIT 6.041SC)",
+      "track": "quant",
+      "kind": "course",
+      "level": "next",
+      "link": "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/",
+      "summary": "Free MIT lecture videos, problem sets and exams with solutions.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "project-euler",
+      "title": "Project Euler",
+      "track": "quant",
+      "kind": "practice",
+      "level": "start",
+      "link": "https://projecteuler.net/",
+      "summary": "Maths problems that you solve with code.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "jane-street-puzzles",
+      "title": "Jane Street puzzles",
+      "track": "quant",
+      "kind": "practice",
+      "level": "next",
+      "link": "https://www.janestreet.com/puzzles/",
+      "summary": "A new puzzle every month or two, with an archive of old puzzles.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "read-a-paper",
+      "title": "How to read an engineering research paper",
+      "track": "research",
+      "kind": "guide",
+      "level": "start",
+      "link": "https://cseweb.ucsd.edu/~wgg/CSE210/howtoread.html",
+      "summary": "The questions to ask while you read a paper. By a professor at UC San Diego.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "google-tech-writing",
+      "title": "Google Technical Writing",
+      "track": "research",
+      "kind": "course",
+      "level": "start",
+      "link": "https://developers.google.com/tech-writing",
+      "summary": "Lessons on clear technical writing. Useful for papers, proposals and docs.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "overleaf-latex",
+      "title": "Learn LaTeX in 30 minutes (Overleaf)",
+      "track": "research",
+      "kind": "guide",
+      "level": "start",
+      "link": "https://www.overleaf.com/learn/latex/Learn_LaTeX_in_30_minutes",
+      "summary": "Write your first paper-style document with maths and tables.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "zotero",
+      "title": "Zotero",
+      "track": "research",
+      "kind": "tool",
+      "level": "start",
+      "link": "https://www.zotero.org/",
+      "summary": "A free tool that saves your papers and makes your reference list.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "first-message",
+      "title": "First message to a project",
+      "track": "open-source",
+      "kind": "template",
+      "level": "start",
+      "link": "",
+      "summary": "Say hello in a project's chat or ask to work on an issue.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "pull-request",
+      "title": "Pull request description",
+      "track": "open-source",
+      "kind": "template",
+      "level": "start",
+      "link": "",
+      "summary": "Help the maintainer review your change fast.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "proposal",
+      "title": "Open source proposal",
+      "track": "open-source",
+      "kind": "template",
+      "level": "next",
+      "link": "",
+      "summary": "For GSoC, Winter of Code and other programs that ask for a proposal.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "pitch",
+      "title": "Hackathon pitch",
+      "track": "hackathons",
+      "kind": "template",
+      "level": "start",
+      "link": "",
+      "summary": "A 3-minute pitch: problem, solution, demo and next step.",
+      "checked_on": "2026-12-25"
+    },
+    {
+      "resource_id": "paper-notes",
+      "title": "Paper notes",
+      "track": "research",
+      "kind": "template",
+      "level": "start",
+      "link": "",
+      "summary": "One page of notes for each paper you read.",
+      "checked_on": "2026-12-25"
+    }
+  ]
+}

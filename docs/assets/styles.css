@@ -217,5 +217,14 @@ main.narrow { max-width: 720px; }
 @media (max-width: 620px) {
   .row { grid-template-columns: 1fr; gap: 6px; }
   .chip { min-width: 0; }
+  .top { flex-wrap: wrap; gap: 4px 16px; }
+  .top nav { flex-wrap: wrap; gap: 4px 14px; }
   .intro h1, .event-page h1 { font-size: 24px; }
 }
+
+/* Resources */
+.level { font-size: 12px; padding: 0 6px; border-radius: 4px; border: 1px solid #d5dae0; }
+.level-start { border-color: #a8dcb8; color: #16613a; }
+#resources .always-item .row-meta { margin-top: 6px; }
+.template-actions { align-items: center; }
+.template > div > :first-child { margin-top: 0; }
