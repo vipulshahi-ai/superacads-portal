@@ -1,7 +1,7 @@
 // Calendar page: every stage with the days left to act, newest action first.
 
 import { TRACKS, buildTimeline, formatDate, formatRange, monthLabel, todayIST, undatedEvents } from './deadlines.js';
-import { el, loadConfig, loadData, outLink } from './data.js';
+import { el, loadConfig, loadData } from './data.js';
 
 const state = { track: 'all', showClosed: false, query: '', data: null, today: todayIST() };
 
@@ -93,11 +93,6 @@ function render() {
 
 async function main() {
   const config = await loadConfig();
-  const join = document.getElementById('join-link');
-  if (config.signup_form_url) {
-    const link = outLink(config.signup_form_url, 'Join SuperAcads', 'button');
-    join.replaceWith(link);
-  }
   try {
     state.data = await loadData(config);
   } catch {

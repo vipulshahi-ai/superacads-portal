@@ -3,6 +3,7 @@
 // in data/events.json that is built from content/*.csv.
 
 import { safeUrl } from './deadlines.js';
+import { apiUrl } from './api.js';
 
 async function readJson(url, options) {
   const response = await fetch(url, options);
@@ -19,7 +20,7 @@ export async function loadConfig() {
 }
 
 export async function loadData(config) {
-  const api = safeUrl(config.events_api_url);
+  const api = apiUrl(config.events_api_url);
   if (api) {
     try {
       const url = new URL(api);

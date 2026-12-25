@@ -14,6 +14,7 @@
  *
  * TABS, CHOICES and the other tables below are the one place where the sheet's columns are
  * defined. scripts/schema.mjs reads them for the tests and for the Excel template.
+ * Portal.gs holds student sign-up and the registration tracker (doPost).
  */
 
 const CACHE_KEY = 'events_payload_v1';
@@ -48,7 +49,7 @@ const CHOICES = {
   Stages: { stage: ['register', 'apply', 'prelim', 'final', 'work'], date_status: ['official', 'expected'] },
   Students: { level: ['Explorer', 'Builder', 'Achiever', 'Mentor'], consent: ['yes', 'no'] },
   Mentors: { type: ['faculty', 'peer'] },
-  Registrations: { status: ['planned', 'registered', 'submitted', 'selected', 'not selected', 'withdrawn'] },
+  Registrations: { status: ['interested', 'registered', 'applied', 'selected', 'not selected', 'withdrawn'] },
   Teams: { status: ['forming', 'registered', 'competing', 'done', 'withdrawn'] },
   Work: { type: ['PR', 'contest', 'notebook', 'proposal'], checked_by: ['auto', 'mentor'] },
   Feedback: { about: ['check-in', 'proposal', 'session'] },
@@ -125,7 +126,7 @@ const COLUMN_NOTES = {
   },
   Registrations: {
     reg_id: 'Short id. Example: gsoc-22cs041.',
-    status: 'planned, registered, submitted, selected, not selected or withdrawn.',
+    status: 'interested, registered, applied, selected, not selected or withdrawn (the student stopped).',
     proof_link: 'Link to the confirmation email, form or profile.',
   },
   CheckIns: {
@@ -207,6 +208,8 @@ function onOpen() {
     .addItem('Set up tabs', 'setupTabs')
     .addItem('Add new events from GitHub', 'loadSeedFromRepo')
     .addItem('Check the data', 'checkData')
+    .addSeparator()
+    .addItem('Make a test sign-in link', 'makeTestSignInLink')
     .addToUi();
 }
 
@@ -228,6 +231,7 @@ function setupTabs() {
     applyFormats_(sheet, name);
   });
   addDaysLeftFormula_(ss.getSheetByName('Stages'));
+  addFunnelTab_(ss);
   clearCache_();
   notify_('SuperAcads tabs are ready.');
 }
@@ -275,6 +279,34 @@ function addDaysLeftFormula_(sheet) {
   // days_left is worked out, never typed, so clearing old values here loses nothing.
   sheet.getRange(2, target, Math.max(sheet.getMaxRows() - 1, 1), 1).clearContent().setNumberFormat('0');
   sheet.getRange(2, target).setFormula(formula);
+}
+
+/**
+ * The Funnel tab counts students per event and status, for mentors and faculty.
+ * Its formulas fill it, so it is rebuilt each time "Set up tabs" runs.
+ */
+function addFunnelTab_(ss) {
+  const sheet = ss.getSheetByName('Funnel') || ss.insertSheet('Funnel');
+  const statuses = CHOICES.Registrations.status;
+  const regHeaders = headerRow_(ss.getSheetByName('Registrations'));
+  const evHeaders = headerRow_(ss.getSheetByName('Events'));
+  const ev = columnLetter_(regHeaders.indexOf('event_id') + 1);
+  const st = columnLetter_(regHeaders.indexOf('status') + 1);
+  const evId = columnLetter_(evHeaders.indexOf('event_id') + 1);
+  const evName = columnLetter_(evHeaders.indexOf('name') + 1);
+  const ids = `Registrations!$${ev}$2:$${ev}`;
+  const headers = ['event_id', 'name'].concat(statuses, ['total']);
+  sheet.clearContents();
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold').setBackground('#eef0f3');
+  sheet.setFrozenRows(1);
+  sheet.getRange('A2').setFormula(`=IFERROR(SORT(UNIQUE(FILTER(${ids}, ${ids}<>""))), "")`);
+  sheet.getRange('B2').setFormula(`=ARRAYFORMULA(IF(A2:A="",,IFERROR(VLOOKUP(A2:A, {Events!$${evId}$2:$${evId}, Events!$${evName}$2:$${evName}}, 2, FALSE), "")))`);
+  statuses.forEach((status, i) => {
+    const col = columnLetter_(3 + i);
+    sheet.getRange(`${col}2`).setFormula(`=ARRAYFORMULA(IF($A2:$A="",,COUNTIFS(${ids}, $A2:$A, Registrations!$${st}$2:$${st}, ${col}$1)))`);
+  });
+  sheet.getRange(`${columnLetter_(3 + statuses.length)}2`).setFormula(`=ARRAYFORMULA(IF($A2:$A="",,COUNTIF(${ids}, $A2:$A)))`);
+  sheet.getRange(1, 1).setNote('Made by "Set up tabs". It counts students per event and status. Do not type here.');
 }
 
 /**

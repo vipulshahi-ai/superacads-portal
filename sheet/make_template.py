@@ -60,7 +60,7 @@ TAB_GUIDE = {
 EXAMPLES = {
     "Students": ["student@college.example", "Asha Rao", "22CS041", "CSE", 2, "open-source, coding", "asharao", "asha_rao", "asharao", "asharao", "mentor@college.example", "Explorer", "2027-01-08", "yes"],
     "Mentors": ["mentor@college.example", "R. Mehta", "faculty", "open-source, research", 8],
-    "Registrations": ["gsoc-22cs041", "student@college.example", "gsoc", "planned", "https://summerofcode.withgoogle.com/", "", "2027-01-08"],
+    "Registrations": ["gsoc-22cs041", "student@college.example", "gsoc", "interested", "https://summerofcode.withgoogle.com/", "", "2027-01-08"],
     "Teams": ["icpc-t01", "icpc", "Byte Club", "a@college.example, b@college.example, c@college.example", "a@college.example", "coach@college.example", "forming"],
     "CheckIns": ["2027-01-11", "student@college.example", "Fixed a docs issue", 6, "Open my first PR", "Build fails on Windows", "https://github.com/org/repo/issues/12", 4],
     "Work": ["student@college.example", "swoc", "PR", "https://github.com/org/repo/pull/34", "mentor", 10, "2027-01-15"],
@@ -214,11 +214,12 @@ def build_readme(wb, schema):
 
     line("SuperAcads database", bold=True, size=16)
     line("This Google Sheet is the database of the SuperAcads portal.")
-    line("The calendar website reads only two tabs: Events and Stages. Every other tab stays private.")
+    line("The public calendar reads only two tabs: Events and Stages. Every other tab stays private.")
+    line("A signed-in student sees only their own profile and their own Registrations rows.")
 
     heading("Before you start")
-    line("1. Click Extensions > Apps Script. Paste the code from apps-script/Code.gs. SETUP.md in the repo shows each step.")
-    line("2. Reload this sheet. Click SuperAcads > Set up tabs. Run it once.")
+    line("1. Click Extensions > Apps Script. Paste the code from apps-script/Code.gs and Portal.gs. SETUP.md in the repo shows each step.")
+    line("2. Reload this sheet. Click SuperAcads > Set up tabs. Run it once. It also adds the Funnel tab.")
     line("3. Share this sheet only with faculty mentors. Students never get access to this sheet.")
 
     heading("How to edit")
@@ -228,14 +229,14 @@ def build_readme(wb, schema):
         "Type dates as YYYY-MM-DD. Example: 2027-03-15.",
         "Use short ids with lowercase letters, numbers and dashes. Example: gsoc-apply.",
         "Pick values from the dropdowns.",
-        "Do not type in days_left. It fills itself.",
+        "Do not type in days_left or in the Funnel tab. They fill themselves.",
         "To sort, use Data > Create filter view. A filter view keeps the formulas in place.",
         "Never type passwords, API keys or tokens in this sheet.",
     ]:
         line("• " + text)
 
     heading("The tabs")
-    for c, h in enumerate(["Tab", "One row is", "Who fills it", "On the website?"], start=1):
+    for c, h in enumerate(["Tab", "One row is", "Who fills it", "Public on the website?"], start=1):
         cell = ws.cell(row=r, column=c, value=h)
         cell.font = font(bold=True)
         cell.fill = HEADER_FILL
@@ -244,6 +245,9 @@ def build_readme(wb, schema):
         for c, v in enumerate((tab,) + TAB_GUIDE[tab], start=1):
             ws.cell(row=r, column=c, value=v).font = font(bold=c == 1)
         r += 1
+    for c, v in enumerate(("Funnel", "Students per event at each step", "Fills itself", "No"), start=1):
+        ws.cell(row=r, column=c, value=v).font = font(bold=c == 1)
+    r += 1
 
     heading("days_left colours")
     for tone, text in [("red", "0 to 3 days left. Apply now."), ("orange", "4 to 7 days left"),
