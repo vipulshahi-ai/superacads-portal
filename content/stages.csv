@@ -1,0 +1,69 @@
+stage_id,event_id,stage,label,opens_on,closes_on,date_status,source_link,checked_on
+swoc-apply,swoc,apply,Apply,,2026-12-31,official,https://www.swoc.in/,2026-12-25
+swoc-work,swoc,work,Contribution period,2027-01-01,2027-03-30,official,https://www.swoc.in/,2026-12-25
+woc6-apply,woc6,apply,Apply,,2026-12-31,official,https://www.winter-of-code-6.tech/,2026-12-25
+woc6-work,woc6,work,Coding period,2027-02-01,2027-03-15,official,https://www.winter-of-code-6.tech/,2026-12-25
+wocs-work,wocs,work,Contribution period,,2027-01-31,official,https://www.hackathonradar.com/database/hackathon/winter-of-code-social-2026,2026-12-25
+sok-apply,sok,apply,Apply,,2027-01-14,official,https://mentorship.kde.org/sok/,2026-12-25
+sok-work,sok,work,Mentored work,2027-01-23,2027-03-20,official,https://mentorship.kde.org/sok/,2026-12-25
+gssoc-register,gssoc,register,Registration opens,2027-01-20,,expected,https://gssoc.girlscript.org/updates,2026-12-25
+gssoc-work,gssoc,work,Contribution period,2027-05-01,2027-08-31,expected,https://gssoc.girlscript.org/updates,2026-12-25
+lfx-t1-apply,lfx-t1,apply,Apply,2027-01-26,2027-02-10,expected,https://contribute.cncf.io/blog/2026/01/07/cncf-lfx-2026-term-1-announcement,2026-12-25
+lfx-t1-work,lfx-t1,work,Mentorship term,2027-03-01,2027-05-31,expected,https://contribute.cncf.io/blog/2026/01/07/cncf-lfx-2026-term-1-announcement,2026-12-25
+outreachy-may-apply,outreachy-may,apply,Initial application,2027-02-06,2027-02-13,expected,https://www.outreachy.org/,2026-12-25
+outreachy-may-work,outreachy-may,work,Internship,2027-05-18,2027-08-17,expected,https://www.outreachy.org/,2026-12-25
+sob-apply,sob,apply,Apply,,2027-02-15,expected,https://summerofbitcoin.org,2026-12-25
+esoc-apply-1,esoc,apply,Apply (batch 1),2027-02-18,2027-03-19,expected,https://www.esoc.dev/,2026-12-25
+esoc-apply-2,esoc,apply,Apply (batch 2),2027-03-20,2027-04-30,expected,https://www.esoc.dev/,2026-12-25
+esoc-work,esoc,work,Program,2027-04-15,2027-08-25,expected,https://www.esoc.dev/,2026-12-25
+gsoc-apply,gsoc,apply,Contributor applications,2027-03-15,2027-03-30,official,https://developers.google.com/open-source/gsoc/timeline,2026-12-25
+gsoc-work,gsoc,work,Coding period,2027-05-24,2027-08-23,official,https://developers.google.com/open-source/gsoc/timeline,2026-12-25
+c4gt-apply,c4gt,apply,Apply,,2027-04-27,expected,https://openimis.atlassian.net/wiki/spaces/OP/pages/4913430529/Code4GovTech+Dedicated+Mentoring+Program+2026,2026-12-25
+c4gt-work,c4gt,work,Program,2027-06-01,2027-08-31,expected,https://openimis.atlassian.net/wiki/spaces/OP/pages/4913430529/Code4GovTech+Dedicated+Mentoring+Program+2026,2026-12-25
+ssoc-apply,ssoc,apply,Apply,2027-04-01,2027-05-31,expected,https://socialsummerofcode.com/,2026-12-25
+ssoc-work,ssoc,work,Contribution period,2027-06-01,2027-08-31,expected,https://socialsummerofcode.com/,2026-12-25
+ospp-apply,ospp,apply,Apply,2027-05-01,2027-06-30,expected,https://summer-ospp.ac.cn/,2026-12-25
+ospp-work,ospp,work,Program,2027-07-01,2027-09-30,expected,https://summer-ospp.ac.cn/,2026-12-25
+lfx-t23-term2,lfx-t23,work,Term 2,2027-06-01,2027-08-31,expected,https://mentorship.lfx.linuxfoundation.org/,2026-12-25
+lfx-t23-term3,lfx-t23,work,Term 3,2027-09-01,2027-11-30,expected,https://mentorship.lfx.linuxfoundation.org/,2026-12-25
+outreachy-dec-apply,outreachy-dec,apply,Initial application,2027-08-01,2027-08-31,expected,https://www.outreachy.org/,2026-12-25
+outreachy-dec-work,outreachy-dec,work,Internship,2027-12-01,2028-03-31,expected,https://www.outreachy.org/,2026-12-25
+hacktoberfest-register,hacktoberfest,register,Registration,2027-09-25,2027-10-31,expected,https://hacktoberfest.com/,2026-12-25
+hacktoberfest-work,hacktoberfest,work,Make pull requests,2027-10-01,2027-10-31,expected,https://hacktoberfest.com/,2026-12-25
+24pr-work,24pr,work,One pull request a day,2027-12-01,2027-12-24,expected,https://24pullrequests.com/,2026-12-25
+college-woc-work,college-woc,work,This winter's programs,2026-12-01,2027-02-28,expected,https://kwoc.kossiitkgp.org/,2026-12-25
+college-woc-apply,college-woc,apply,Next winter's sign-ups,2027-11-01,2027-12-15,expected,https://kwoc.kossiitkgp.org/,2026-12-25
+icpc-amritapuri,icpc,final,Amritapuri regional,2027-01-01,2027-01-02,expected,https://amritaicpc.in/,2026-12-25
+icpc-asiawest,icpc,final,Asia West Championship,2027-03-07,2027-03-08,expected,https://icpcasiawest.vercel.app,2026-12-25
+icpc-register,icpc,register,Team sign-up,,2027-09-25,expected,https://tierones.io/opportunities/icpc-india,2026-12-25
+icpc-prelim,icpc,prelim,Online prelim,2027-10-03,2027-10-03,expected,https://tierones.io/opportunities/icpc-india,2026-12-25
+icpc-regionals,icpc,final,Regionals,2027-12-22,2027-12-23,expected,https://tierones.io/opportunities/icpc-india,2026-12-25
+codevita-work,codevita,work,Rounds,2027-10-23,2027-12-12,expected,https://internshala.com/competitions/tcs-codevita-season-14/,2026-12-25
+codevita-register,codevita,register,Sign up,,2027-11-13,expected,https://internshala.com/competitions/tcs-codevita-season-14/,2026-12-25
+hackwithinfy-register,hackwithinfy,register,Sign up,2027-02-06,2027-02-28,expected,https://www.sahildubey.com/2026/09/infosys-hackwithinfy-2026-2027-batch.html,2026-12-25
+hackwithinfy-rounds,hackwithinfy,prelim,Rounds 1 and 2,2027-03-01,2027-04-30,expected,https://www.sahildubey.com/2026/09/infosys-hackwithinfy-2026-2027-batch.html,2026-12-25
+hackwithinfy-final,hackwithinfy,final,Finale,2027-11-01,2027-11-30,expected,https://www.sahildubey.com/2026/09/infosys-hackwithinfy-2026-2027-batch.html,2026-12-25
+sih-apply,sih,apply,Internal hackathon and team sign-up,2027-08-01,2027-09-30,expected,https://blogs.reskilll.com/smart-india-hackathon-2026-launched-timeline-registration-how-to-participate/,2026-12-25
+sih-work,sih,work,Screening and finale,2027-10-01,2027-12-15,expected,https://blogs.reskilll.com/smart-india-hackathon-2026-launched-timeline-registration-how-to-participate/,2026-12-25
+imaginecup-apply,imaginecup,apply,Apply,,2027-03-01,official,https://internshala.com/competitions/microsoft-imagine-cup-2027/,2026-12-25
+imaginecup-work,imaginecup,work,Program,2027-03-02,2027-06-30,expected,https://internshala.com/competitions/microsoft-imagine-cup-2027/,2026-12-25
+imaginecup-next,imaginecup,apply,Next edition opens,2027-11-02,2027-12-31,expected,https://internshala.com/competitions/microsoft-imagine-cup-2027/,2026-12-25
+grid-register,grid,register,Sign up,2027-06-19,2027-07-07,expected,https://internshala.com/competitions/flipkart-grid-8-0/,2026-12-25
+amazonml-register,amazonml,register,Sign up,2027-09-07,2027-09-20,expected,https://internshala.com/competitions/amazon-ml-challenge-2026-win-%e2%82%b9225000/,2026-12-25
+amazonml-final,amazonml,final,72-hour challenge,2027-09-25,2027-09-27,expected,https://internshala.com/competitions/amazon-ml-challenge-2026-win-%e2%82%b9225000/,2026-12-25
+kdsh-prelim,kdsh,prelim,Online round,2027-01-05,2027-01-12,expected,https://www.talentd.in/articles/iit-kharagpur-data-science-hackathon-kdsh-complete-guide-eligibility-dates-prizes-application,2026-12-25
+kdsh-final,kdsh,final,Finale at IIT Kharagpur,2027-01-16,2027-01-18,expected,https://www.talentd.in/articles/iit-kharagpur-data-science-hackathon-kdsh-complete-guide-eligibility-dates-prizes-application,2026-12-25
+arcprize-work,arcprize,work,Contest on Kaggle,2027-03-26,2027-11-03,expected,https://arcprize.org/competitions/2025/archive,2026-12-25
+iqc-stage1,iqc,prelim,Stage 1 (university round),2027-03-17,2027-05-18,expected,https://www.worldquant.com/brain/iqc/,2026-12-25
+iqc-stage2,iqc,prelim,Stage 2 (national round),2027-05-26,2027-07-15,expected,https://www.worldquant.com/brain/iqc/,2026-12-25
+iqc-final,iqc,final,Global final (September),2027-09-01,2027-09-30,expected,https://www.worldquant.com/brain/iqc/,2026-12-25
+prosperity-work,prosperity,work,Trading challenge,2027-04-14,2027-04-30,expected,https://www.imc.com/in/corporate-news/prosperity-4,2026-12-25
+quantfest-prelim,quantfest,prelim,Prelim,2027-08-23,2027-08-23,expected,https://internshala.com/competitions/about-iicpc-global-quantfest-2026/,2026-12-25
+quantfest-regional,quantfest,prelim,Regional round,2027-09-20,2027-09-20,expected,https://internshala.com/competitions/about-iicpc-global-quantfest-2026/,2026-12-25
+quantfest-final,quantfest,final,Finale at IIT Madras Research Park,2027-10-17,2027-10-20,expected,https://internshala.com/competitions/about-iicpc-global-quantfest-2026/,2026-12-25
+simonmarais-register,simonmarais,register,University registers,,2027-09-05,expected,https://torniers.github.io/data/2025_smmc_flyer.pdf,2026-12-25
+simonmarais-final,simonmarais,final,Contest day,2027-10-09,2027-10-09,expected,https://torniers.github.io/data/2025_smmc_flyer.pdf,2026-12-25
+madhava-exam,madhava,final,Exam,2027-01-10,2027-01-10,official,https://internshala.com/competitions/madhava-mathematics-competition-2026-27/,2026-12-25
+madhava-register,madhava,register,Register for next year's exam,,2027-11-30,expected,https://internshala.com/competitions/madhava-mathematics-competition-2026-27/,2026-12-25
+ias-srfp-apply,ias-srfp,apply,Apply,,2027-11-30,expected,https://www.biotecnika.org/2026/11/ias-summer-research-fellowship-2027/,2026-12-25
+mitacs-apply,mitacs,apply,Apply through AICTE,,2027-09-16,expected,https://news.careers360.com/aicte-mitacs-globalink-research-internship-2027-application-deadline-september-16,2026-12-25

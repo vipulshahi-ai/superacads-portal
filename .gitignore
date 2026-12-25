@@ -1,0 +1,16 @@
+# Never commit secrets or student data
+.env
+.env.*
+*.pem
+.clasp.json
+.clasprc.json
+exports/
+private/
+
+# Tools and editors
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
+~$*.xlsx
+*.log

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>SuperAcads · Events and deadlines</title>
+  <meta name="description" content="Open source programs, coding contests, hackathons, data science, quant and research deadlines, with the days left to act.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="module" src="assets/calendar.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">SuperAcads</a>
+    <nav><a href="./" aria-current="page">Calendar</a><span id="join-link"></span></nav>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>Events and deadlines</h1>
+      <p>Programs, contests and fellowships for our students, with the days left to act.</p>
+      <p class="meta" id="meta">Loading the dates…</p>
+    </section>
+
+    <section class="controls" aria-label="Filters">
+      <div class="filters" id="tracks" role="group" aria-label="Filter by track"></div>
+      <div class="controls-row">
+        <input type="search" id="q" placeholder="Search events" aria-label="Search events">
+        <label class="toggle"><input type="checkbox" id="show-closed"> Show closed</label>
+      </div>
+      <ul class="legend" aria-label="Colour key">
+        <li><span class="chip tone-red">0 to 3 days</span></li>
+        <li><span class="chip tone-orange">4 to 7 days</span></li>
+        <li><span class="chip tone-yellow">8 to 30 days</span></li>
+        <li><span class="chip tone-green">More than 30 days</span></li>
+        <li><span class="chip tone-grey">Not open yet</span></li>
+        <li><span class="chip tone-live">On now</span></li>
+        <li><span class="chip tone-grey expected">Expected date</span></li>
+      </ul>
+    </section>
+
+    <section id="list" aria-live="polite"></section>
+
+    <section id="always" class="always" hidden>
+      <h2 class="month">All year, or dates not announced</h2>
+      <ul id="always-list" class="always-list"></ul>
+    </section>
+  </main>
+  <footer class="foot">
+    <p>Dates marked “Expected date” follow last year’s pattern. Always check the official site before you apply.</p>
+  </footer>
+</body>
+</html>
