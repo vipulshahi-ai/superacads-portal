@@ -86,6 +86,10 @@ const DATETIME_COLUMNS = {
   Contests: ['starts_at', 'ends_at'],
 };
 
+// Kept as text, so Sheets does not turn 007 into 7 or 12E5 into 1200000.
+// Add a column only if its values always start with a letter or a number: safeCell_ marks the others with '.
+const TEXT_COLUMNS = { Students: ['roll_no', 'github'] };
+
 // Tabs whose event_id must match a row in Events.
 const EVENT_ID_TABS = ['Stages', 'Registrations', 'Teams', 'Work'];
 
@@ -274,6 +278,7 @@ function applyFormats_(sheet, name) {
   }
   (DATE_COLUMNS[name] || []).forEach((h) => { if (col(h)) body(h).setNumberFormat('yyyy-mm-dd'); });
   (DATETIME_COLUMNS[name] || []).forEach((h) => { if (col(h)) body(h).setNumberFormat('yyyy-mm-dd hh:mm'); });
+  (TEXT_COLUMNS[name] || []).forEach((h) => { if (col(h)) body(h).setNumberFormat('@'); });
   Object.keys(COLUMN_NOTES[name] || {}).forEach((h) => {
     if (col(h)) sheet.getRange(1, col(h)).setNote(COLUMN_NOTES[name][h]);
   });

@@ -47,6 +47,19 @@ const GOOD_PROFILE = {
   consent: true,
 };
 
+test('a new student row keeps the date format, and the roll number stays text', () => {
+  const { as, sheets, rowsOf } = setup();
+  const student = as('asha@college.example');
+  assert.equal(student('signup', { profile: { ...GOOD_PROFILE, roll_no: '-12345' } }).ok, false, 'a roll number starts with a letter or a number');
+  assert.equal(student('signup', { profile: { ...GOOD_PROFILE, roll_no: '0012345' } }).ok, true);
+  assert.equal(rowsOf('Students')[0].roll_no, '0012345');
+  const format = (column) => sheets.Students.formats[`2:${TABS.Students.indexOf(column) + 1}`];
+  assert.equal(format('joined_on'), 'yyyy-mm-dd');
+  assert.equal(format('roll_no'), '@');
+  assert.equal(format('github'), '@');
+  assert.equal(format('year'), undefined);
+});
+
 test('a signed session token names its email, and a changed or old token fails', () => {
   const { gs, post, props } = setup();
   const token = gs.makeSessionToken_('Asha@College.Example');
