@@ -55,6 +55,7 @@ export function fakeGoogle(tabs, { files = {}, props = {} } = {}) {
   const sheets = Object.fromEntries(Object.entries(tabs).map(([name, rows]) => [name, fakeSheet(name, rows)]));
   const cache = new Map();
   const fetched = [];
+  const mails = [];
   const globals = {
     console: quiet,
     Date, // so that `value instanceof Date` inside the scripts sees the test's dates
@@ -74,6 +75,7 @@ export function fakeGoogle(tabs, { files = {}, props = {} } = {}) {
     },
     LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {} }) },
     CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) ?? null, put: (k, v) => cache.set(k, v), remove: (k) => cache.delete(k) }) },
+    MailApp: { getRemainingDailyQuota: () => 1500 - mails.length, sendEmail: (mail) => { mails.push(mail); } },
     ContentService: { MimeType: { JSON: 'application/json' }, createTextOutput: (text) => ({ text, setMimeType() { return this; } }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = String(v); } }) },
     UrlFetchApp: {
@@ -84,5 +86,5 @@ export function fakeGoogle(tabs, { files = {}, props = {} } = {}) {
       },
     },
   };
-  return { sheets, globals, fetched, props };
+  return { sheets, globals, fetched, props, mails, cache };
 }

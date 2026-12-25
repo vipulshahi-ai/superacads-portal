@@ -2,6 +2,8 @@
 
 This takes about 30 minutes. You need a Google account and this GitHub repo.
 
+**Use your university Google account for every step.** Students get their password emails from the account that publishes the web app.
+
 ```
 Step 1  Make the Google Sheet         (5 min)
 Step 2  Add the script                (10 min)
@@ -20,20 +22,22 @@ Step 6  Keep the dates fresh          (15 min every week)
 5. Name the sheet **SuperAcads DB**.
 6. Share it only with faculty mentors. Students never get access to this sheet.
 
-You now have 15 tabs. Events and Stages hold 40 events and 68 dates. The ReadMe tab explains every tab.
+You now have 16 tabs. Events and Stages hold 40 events and 68 dates. The ReadMe tab explains every tab.
 
 ## Step 2. Add the script
 
 1. In the sheet, click **Extensions > Apps Script**.
 2. Delete the code in `Code.gs`. Paste all of [apps-script/Code.gs](apps-script/Code.gs). Click **Save**.
 3. Click **+** next to **Files**. Pick **Script**. Name it `Portal`. Delete its code and paste all of [apps-script/Portal.gs](apps-script/Portal.gs). Click **Save**.
-4. Click **Project Settings** (the gear on the left). Tick **Show "appsscript.json" manifest file in editor**.
-5. Go back to the **Editor**. Open `appsscript.json`. Replace its text with [apps-script/appsscript.json](apps-script/appsscript.json). Click **Save**.
-6. Go back to the sheet and reload the page. A **SuperAcads** menu appears.
-7. Click **SuperAcads > Set up tabs**. The first time, Google asks for permission:
+4. Add one more script file the same way. Name it `Login` and paste all of [apps-script/Login.gs](apps-script/Login.gs). Click **Save**.
+5. Click **Project Settings** (the gear on the left). Tick **Show "appsscript.json" manifest file in editor**.
+6. On the same page, go to **Script Properties** and click **Add script property**. Name: `STUDENT_EMAIL_DOMAINS`. Value: the part after @ in your students' emails. For two endings, put a comma between them: `college.example, old.college.example`. Click **Save script properties**. Students cannot sign in without this.
+7. Go back to the **Editor**. Open `appsscript.json`. Replace its text with [apps-script/appsscript.json](apps-script/appsscript.json). Click **Save**.
+8. Go back to the sheet and reload the page. A **SuperAcads** menu appears.
+9. Click **SuperAcads > Set up tabs**. The first time, Google asks for permission:
    - Click **Continue** and pick your account.
-   - You may see "Google hasn't verified this app". This is normal for your own script. Click **Advanced**, then **Go to (your project name)**, then **Allow**.
-8. Click **SuperAcads > Check the data**. It says **No problems found**.
+   - You may see "Google hasn't verified this app". This is normal for your own script. Click **Advanced**, then **Go to (your project name)**, then **Allow**. The script asks to send email as you, for the password emails.
+10. Click **SuperAcads > Check the data**. It says **No problems found**.
 
 "Set up tabs" adds dropdowns, header notes, one days_left formula and the Funnel tab. It sets the sheet to India time. It never deletes your rows, so you can run it again at any time.
 
@@ -64,15 +68,22 @@ GitHub Pages works for a private repo only on a paid plan (GitHub Pro, Team or E
 
 ## Step 5. Test Join and My events
 
-Student sign-in opens once we pick the login method. Until then, faculty can test the student pages with a test sign-in link.
+Do this after the website has the web app URL (step 3).
 
-1. Click **SuperAcads > Make a test sign-in link**. Type a test email. Your own email works.
-2. Click **Open My events**. The link signs in as that email for 1 day. Do not share it.
+1. Open the website and click **Join**. Click **Email me a first password** and type your university email.
+2. Open the email. Sign in with the first password. Then choose your own password.
 3. Fill the Join form. Then track an event and change its status.
 4. Look at the sheet. The Students and Registrations tabs have the new rows, and the Funnel tab counts them.
-5. Delete the test rows from Students and Registrations when you finish.
+5. Ask one student to do the same. This checks that the emails reach student mailboxes.
+6. Delete the test rows from Students, Registrations and Logins when you finish. The Logins tab is hidden: click **View > Hidden sheets**.
 
-Before students join, set `STUDENT_EMAIL_DOMAINS` in Script Properties (see the table below), so only university emails can join.
+How sign-in works:
+
+- The first password works for 24 hours. It only opens the "choose your own password" step.
+- **Forgot my password** is the same path. The old password works until the student saves a new one.
+- After 5 wrong tries, that email waits 15 minutes.
+- If an email does not arrive, click **SuperAcads > Make a test sign-in link** to let that student in for 1 day.
+- A Google Workspace account can send to about 1,500 people a day from a script. A personal Gmail account can send to about 100.
 
 ## Step 6. Keep the dates fresh (every week)
 
@@ -95,9 +106,10 @@ A private repo needs a token for this:
 
 | Name | What it holds | When you need it |
 | --- | --- | --- |
-| `STUDENT_EMAIL_DOMAINS` | The email domains that can join, with commas between them. Example: `college.example` | Before students join. Empty means any email can join. |
+| `STUDENT_EMAIL_DOMAINS` | The email domains that can join, with commas between them. Example: `college.example` | Always. Password emails do not go out without it. |
 | `SESSION_SECRET` | The key that signs sign-in sessions | Never type it. The script makes it the first time. Delete it to sign every student out. |
-| `SITE_URL` | The website address, for test sign-in links | Only if the website moves |
+| `PASSWORD_SECRET` | The key inside every password code in the Logins tab | Never type or delete it. Without it, every student needs a new first password. |
+| `SITE_URL` | The website address, for emails and test sign-in links | Only if the website moves |
 | `GITHUB_TOKEN` | A read-only GitHub token | Only for "Add new events from GitHub" with a private repo |
 | `SEED_BASE_URL` | Where the CSV files live | Only if the repo moves or changes its name |
 
@@ -114,5 +126,6 @@ Git ignores `.clasp.json`, so it never reaches the repo.
 
 - Never type passwords, API keys or tokens in the sheet or in the repo. Keys go in Script Properties.
 - Never put student data in the repo.
+- The Logins tab holds scrambled codes, never passwords. Nobody can read a student's password, not even faculty.
 - Anyone can read the Events and Stages tabs through the web app. A student sees only their own profile and Registrations rows, after sign-in. The other tabs never leave the sheet.
 - Students can change their own profile and tracker. Only faculty can change a student's level or mentor.

@@ -52,6 +52,7 @@ TAB_GUIDE = {
     "Tickets": ("One help request", "Help form, support team", "No"),
     "Points": ("One points entry", "Scripts, mentors", "No"),
     "Log": ("One action in the portal", "Scripts only", "No"),
+    "Logins": ("One student's sign-in codes", "Scripts only", "No"),
     "Contests": ("One contest", "Scripts, faculty", "No"),
     "ContestEntries": ("One student in one contest", "Scripts, students", "No"),
 }
@@ -68,6 +69,7 @@ EXAMPLES = {
     "Tickets": ["T-0001", "student@college.example", "GSoC proposal", "Please review my draft", "open", "mentor@college.example", "2027-03-01", ""],
     "Points": ["student@college.example", "First merged PR", 10, "2027-01-15"],
     "Log": ["2027-01-08 10:30", "student@college.example", "register", "gsoc"],
+    "Logins": ["student@college.example", "(code)", "(code)", "2027-01-08", "", "", ""],
     "Contests": ["cf-2001", "coding", "Codeforces", "Codeforces Round (Div. 3)", "2027-01-10 20:05", "2027-01-10 22:20", 135, "Div. 3", "https://codeforces.com/contests", "auto"],
     "ContestEntries": ["student@college.example", "cf-2001", "", "yes", 2150, 4, 1210, 1265, "", 1],
 }
@@ -218,7 +220,7 @@ def build_readme(wb, schema):
     line("A signed-in student sees only their own profile and their own Registrations rows.")
 
     heading("Before you start")
-    line("1. Click Extensions > Apps Script. Paste the code from apps-script/Code.gs and Portal.gs. SETUP.md in the repo shows each step.")
+    line("1. Click Extensions > Apps Script. Paste the code from apps-script/Code.gs, Portal.gs and Login.gs. SETUP.md in the repo shows each step.")
     line("2. Reload this sheet. Click SuperAcads > Set up tabs. Run it once. It also adds the Funnel tab.")
     line("3. Share this sheet only with faculty mentors. Students never get access to this sheet.")
 

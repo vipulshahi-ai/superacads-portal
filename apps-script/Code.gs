@@ -14,7 +14,7 @@
  *
  * TABS, CHOICES and the other tables below are the one place where the sheet's columns are
  * defined. scripts/schema.mjs reads them for the tests and for the Excel template.
- * Portal.gs holds student sign-up and the registration tracker (doPost).
+ * Portal.gs holds student sign-up and the registration tracker (doPost). Login.gs holds sign-in.
  */
 
 const CACHE_KEY = 'events_payload_v1';
@@ -39,6 +39,7 @@ const TABS = {
   Tickets: ['ticket_id', 'email', 'topic', 'text', 'status', 'owner', 'opened_on', 'closed_on'],
   Points: ['email', 'reason', 'points', 'date'],
   Log: ['time', 'user', 'action', 'details'],
+  Logins: ['email', 'salt', 'password_hash', 'set_on', 'first_salt', 'first_hash', 'first_expires'],
   Contests: ['contest_id', 'track', 'platform', 'name', 'starts_at', 'ends_at', 'length_min', 'level', 'link', 'added_by'],
   ContestEntries: ['email', 'contest_id', 'team', 'joined', 'rank', 'solved', 'rating_before', 'rating_after', 'medal', 'upsolved'],
 };
@@ -76,6 +77,7 @@ const DATE_COLUMNS = {
   Feedback: ['date'],
   Tickets: ['opened_on', 'closed_on'],
   Points: ['date'],
+  Logins: ['set_on'],
 };
 
 const DATETIME_COLUMNS = {
@@ -137,6 +139,7 @@ const COLUMN_NOTES = {
   Work: { link: 'Link to the PR, contest profile, notebook or proposal.', points: 'Points given for this proof.' },
   Feedback: { score: '1 to 5.' },
   Log: { time: 'Date and time, India time.' },
+  Logins: { email: 'Filled by the script. It holds scrambled codes, never passwords. To make a student start again, delete their row.' },
   Contests: { starts_at: 'Date and time, India time.', ends_at: 'Date and time, India time.', added_by: 'auto = import, rule = weekly rule, hand = typed by a person.' },
 };
 
@@ -232,6 +235,7 @@ function setupTabs() {
   });
   addDaysLeftFormula_(ss.getSheetByName('Stages'));
   addFunnelTab_(ss);
+  ss.getSheetByName('Logins').hideSheet();
   clearCache_();
   notify_('SuperAcads tabs are ready.');
 }

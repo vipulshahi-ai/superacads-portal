@@ -60,7 +60,6 @@ test('a signed session token names its email, and a changed or old token fails',
   assert.throws(() => gs.checkSessionToken_(''), /sign in/);
 
   assert.deepEqual(post({ route: 'me' }), { ok: false, login: true, problems: ['Please sign in.'] });
-  assert.deepEqual(post({ route: 'login', email: 'asha@college.example' }), { ok: false, login: true, problems: ['Sign-in opens soon.'] });
   assert.deepEqual(JSON.parse(gs.doPost({ postData: { contents: '{not json' } }).text), { ok: false, problems: ['The request was not valid.'] });
 });
 
