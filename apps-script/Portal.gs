@@ -1,0 +1,371 @@
+/**
+ * SuperAcads portal: student sign-up and the registration tracker (plan modules 3 and 4).
+ *
+ * The website sends POST requests with a JSON body: { route, token, ... }
+ *   route "me"        the student's profile and the events they track
+ *   route "signup"    creates or updates the student's profile
+ *   route "register"  sets the student's status for one event
+ *   route "login"     gives out a session token (waits for the login choice)
+ *
+ * A session token proves which email is calling. Only the login step depends on the
+ * login method (Google sign-in, a one-time code by email, or an ID and password).
+ * Everything else here works the same with any of them.
+ *
+ * Writes take a lock, so two students who press Save at the same moment do not clash.
+ * This file uses tables from Code.gs only inside functions, so the file order does not matter.
+ */
+
+const SESSION_DAYS = 30;
+const MAX_TEXT = 300;
+const DEFAULT_SITE_URL = 'https://vipulshahi-ai.github.io/superacads-portal/';
+
+// Usernames on profile sites. A pasted profile link also works: the last part of the link is kept.
+const USERNAME_RULES = {
+  github: /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/,
+  codeforces: /^[A-Za-z0-9_.-]{3,24}$/,
+  kaggle: /^[A-Za-z0-9_-]{2,40}$/,
+  leetcode: /^[A-Za-z0-9_-]{2,40}$/,
+};
+
+/* ---------------------------------------------------------------- web app (POST) */
+
+function doPost(e) {
+  let body;
+  try {
+    body = JSON.parse((e && e.postData && e.postData.contents) || '{}') || {};
+  } catch (err) {
+    return json_({ ok: false, problems: ['The request was not valid.'] });
+  }
+  try {
+    const route = String(body.route || '');
+    if (route === 'login') return json_(login_(body));
+    const email = checkSessionToken_(body.token);
+    if (route === 'me') return json_(myData_(email));
+    if (route === 'signup') return json_(signUp_(email, body.profile || {}));
+    if (route === 'register') return json_(setRegistration_(email, body.registration || {}));
+    return json_({ ok: false, problems: ['Unknown route'] });
+  } catch (err) {
+    if (err && err.name === 'LoginError') return json_({ ok: false, login: true, problems: [err.message] });
+    console.error(err);
+    return json_({ ok: false, problems: ['Something went wrong. Please try again.'] });
+  }
+}
+
+/**
+ * Checks who the student is and gives out a session token.
+ * This waits for the login choice. Until then it always says that sign-in opens soon.
+ */
+function login_(body) {
+  throw loginError_('Sign-in opens soon.');
+}
+
+/* ---------------------------------------------------------------- sessions */
+
+/** A signed token "<payload>.<signature>". The payload holds the email and the end time. */
+function makeSessionToken_(email, days) {
+  const payload = Utilities.base64EncodeWebSafe(JSON.stringify({ e: normEmail_(email), x: Date.now() + (days || SESSION_DAYS) * 86400000 }));
+  return payload + '.' + sign_(payload);
+}
+
+/** Returns the email inside a valid token. Throws a LoginError for anything else. */
+function checkSessionToken_(token) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) throw loginError_('Please sign in.');
+  if (!safeEqual_(sign_(parts[0]), parts[1])) throw loginError_('Please sign in again.');
+  let data = null;
+  try {
+    data = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString());
+  } catch (err) {
+    throw loginError_('Please sign in again.');
+  }
+  if (!data || typeof data.e !== 'string' || !(Number(data.x) > Date.now())) throw loginError_('Your session ended. Please sign in again.');
+  return normEmail_(data.e);
+}
+
+function sign_(payload) {
+  const bytes = Utilities.computeHmacSha256Signature(payload, sessionSecret_());
+  return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, '');
+}
+
+/** The key that signs tokens. Made once and kept in Script Properties. Delete it to sign everyone out. */
+function sessionSecret_() {
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty('SESSION_SECRET');
+  if (secret) return secret;
+  return withLock_(() => {
+    secret = props.getProperty('SESSION_SECRET');
+    if (!secret) {
+      secret = Utilities.getUuid() + Utilities.getUuid();
+      props.setProperty('SESSION_SECRET', secret);
+    }
+    return secret;
+  });
+}
+
+function safeEqual_(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function loginError_(message) {
+  const err = new Error(message);
+  err.name = 'LoginError';
+  return err;
+}
+
+/** Menu: a sign-in link for one email, to test the pages before the login is ready. It works for 1 day. */
+function makeTestSignInLink() {
+  const ui = SpreadsheetApp.getUi();
+  const answer = ui.prompt('Make a test sign-in link', 'Type the email to sign in as:', ui.ButtonSet.OK_CANCEL);
+  if (answer.getSelectedButton() !== ui.Button.OK) return;
+  let email;
+  try {
+    email = normEmail_(answer.getResponseText());
+  } catch (err) {
+    ui.alert('Please type a full email address, like student@college.example');
+    return;
+  }
+  const site = PropertiesService.getScriptProperties().getProperty('SITE_URL') || DEFAULT_SITE_URL;
+  const link = site.replace(/\/?$/, '/') + 'me.html#session=' + encodeURIComponent(makeSessionToken_(email, 1));
+  log_('faculty menu', 'test sign-in link', email);
+  const style = 'font-family:Arial,sans-serif;font-size:14px';
+  const html = HtmlService.createHtmlOutput(
+    `<p style="${style}">This link signs in as <b>${escapeHtml_(email)}</b> for 1 day. Do not share it.</p>` +
+    `<p style="${style}"><a href="${escapeHtml_(link)}" target="_blank" rel="noopener">Open My events</a></p>` +
+    `<textarea readonly style="width:100%;height:80px" onclick="this.select()">${escapeHtml_(link)}</textarea>`)
+    .setWidth(480).setHeight(230);
+  ui.showModalDialog(html, 'Test sign-in link');
+}
+
+function escapeHtml_(value) {
+  return String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+/* ---------------------------------------------------------------- sign-up */
+
+function signUp_(email, input) {
+  if (!emailAllowed_(email)) return { ok: false, problems: ['Please sign up with your university email.'] };
+  const cleaned = cleanProfile_(input);
+  if (cleaned.problems.length) return { ok: false, problems: cleaned.problems };
+  return withLock_(() => {
+    const table = table_('Students');
+    const index = findRowIndex_(table, (r) => r.email.toLowerCase() === email);
+    const old = index === -1 ? null : recordAt_(table, index);
+    const fresh = { level: 'Explorer', mentor_email: '', joined_on: today_() };
+    // Students can change their profile, never their level, mentor or join date.
+    const record = Object.assign({}, old || fresh, cleaned.profile, { email: email });
+    saveRecord_(table, index, record);
+    log_(email, old ? 'update profile' : 'sign up', record.tracks);
+    return { ok: true, created: !old, student: studentView_(record) };
+  });
+}
+
+/** Cleans the sign-up form. Returns { profile, problems } with problems in simple English. */
+function cleanProfile_(input) {
+  const problems = [];
+  const text = (v, max) => String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+  const tracksIn = Array.isArray(input.tracks) ? input.tracks : String(input.tracks || '').split(',');
+  const tracks = TRACKS.filter((t) => tracksIn.map((x) => String(x).trim()).indexOf(t) !== -1);
+  const profile = {
+    name: text(input.name, 80),
+    roll_no: text(input.roll_no, 20).toUpperCase(),
+    branch: text(input.branch, 40),
+    year: Number(input.year),
+    tracks: tracks.join(', '),
+    consent: input.consent === true || input.consent === 'yes' ? 'yes' : 'no',
+  };
+  if (profile.name.length < 2) problems.push('Type your full name.');
+  if (!/^[A-Z0-9/-]{3,20}$/.test(profile.roll_no)) problems.push('Type your roll number. Use letters, numbers, / or -.');
+  if (!profile.branch) problems.push('Type your branch.');
+  if (!(Number.isInteger(profile.year) && profile.year >= 1 && profile.year <= 5)) problems.push('Pick your year: 1 to 5.');
+  if (!tracks.length) problems.push('Pick at least one track.');
+  Object.keys(USERNAME_RULES).forEach((site) => {
+    const name = usernameFrom_(input[site]);
+    if (name && !USERNAME_RULES[site].test(name)) problems.push(`Check your ${site} username.`);
+    profile[site] = name;
+  });
+  if (profile.consent !== 'yes') problems.push('Tick the box to let your mentors see your progress.');
+  return { profile: profile, problems: problems };
+}
+
+/** "https://github.com/asha" and "@asha" both become "asha". */
+function usernameFrom_(value) {
+  let v = String(value === undefined || value === null ? '' : value).trim();
+  if (/^https?:\/\//i.test(v)) {
+    const parts = v.replace(/[?#].*$/, '').split('/').filter(String);
+    v = parts.length > 2 ? parts[parts.length - 1] : '';
+  }
+  return v.replace(/^@/, '').slice(0, 40);
+}
+
+/** Script Property STUDENT_EMAIL_DOMAINS, for example "university.edu". Empty means any email. */
+function emailAllowed_(email) {
+  const raw = PropertiesService.getScriptProperties().getProperty('STUDENT_EMAIL_DOMAINS') || '';
+  const domains = raw.split(',').map((d) => d.trim().toLowerCase().replace(/^@/, '')).filter(String);
+  return !domains.length || domains.some((d) => email.endsWith('@' + d));
+}
+
+function studentView_(r) {
+  return {
+    email: r.email,
+    name: r.name,
+    roll_no: r.roll_no,
+    branch: r.branch,
+    year: Number(r.year) || null,
+    tracks: String(r.tracks || '').split(',').map((t) => t.trim()).filter(String),
+    github: r.github || '',
+    codeforces: r.codeforces || '',
+    kaggle: r.kaggle || '',
+    leetcode: r.leetcode || '',
+    mentor_email: r.mentor_email || '',
+    level: r.level || 'Explorer',
+    joined_on: r.joined_on || '',
+  };
+}
+
+/* ---------------------------------------------------------------- registration tracker */
+
+/** Sets one event's status for the student: interested, registered, applied, selected, not selected or withdrawn. */
+function setRegistration_(email, input) {
+  const eventId = String(input.event_id || '').trim();
+  const status = String(input.status || '').trim().toLowerCase();
+  const hasProof = Object.prototype.hasOwnProperty.call(input, 'proof_link');
+  const proof = String(input.proof_link || '').trim();
+  const problems = [];
+  const event = calendarEvents_()[eventId];
+  if (!event) problems.push('This event is not on the calendar.');
+  if (CHOICES.Registrations.status.indexOf(status) === -1) problems.push('Pick a status from the list.');
+  if (proof && (!/^https:\/\/\S+$/.test(proof) || proof.length > MAX_TEXT)) problems.push('The proof link must start with https://');
+  if (problems.length) return { ok: false, problems: problems };
+
+  return withLock_(() => {
+    const students = table_('Students');
+    const si = findRowIndex_(students, (r) => r.email.toLowerCase() === email);
+    if (si === -1) return { ok: false, signup: true, problems: ['Please sign up first.'] };
+    const table = table_('Registrations');
+    const index = findRowIndex_(table, (r) => r.email.toLowerCase() === email && r.event_id === eventId);
+    const old = index === -1 ? null : recordAt_(table, index);
+    const base = old || { reg_id: regId_(eventId, recordAt_(students, si).roll_no), team_id: '', proof_link: '' };
+    const record = Object.assign({}, base, {
+      email: email,
+      event_id: eventId,
+      status: status,
+      proof_link: hasProof ? proof : base.proof_link,
+      updated_on: today_(),
+    });
+    saveRecord_(table, index, record);
+    log_(email, 'tracker', `${eventId}: ${old ? old.status + ' to ' : ''}${status}`);
+    return { ok: true, registration: registrationView_(record, event) };
+  });
+}
+
+/** "gsoc" and roll number "22CS041" make "gsoc-22cs041". */
+function regId_(eventId, rollNo) {
+  const roll = String(rollNo || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  return `${eventId}-${roll || Utilities.getUuid().slice(0, 8)}`;
+}
+
+/** The student's profile and tracked events. The page adds dates from the public calendar. */
+function myData_(email) {
+  const students = table_('Students');
+  const si = findRowIndex_(students, (r) => r.email.toLowerCase() === email);
+  if (si === -1) return { ok: true, email: email, signed_up: false, registrations: [] };
+  const events = calendarEvents_();
+  const regs = table_('Registrations');
+  const mine = [];
+  for (let i = 0; i < regs.rows.length; i += 1) {
+    const r = recordAt_(regs, i);
+    if (r.email.toLowerCase() === email) mine.push(registrationView_(r, events[r.event_id]));
+  }
+  return { ok: true, email: email, signed_up: true, student: studentView_(recordAt_(students, si)), registrations: mine };
+}
+
+function registrationView_(r, event) {
+  return {
+    reg_id: r.reg_id,
+    event_id: r.event_id,
+    event_name: event ? event.name : r.event_id,
+    track: event ? event.track : '',
+    status: r.status,
+    proof_link: r.proof_link || '',
+    team_id: r.team_id || '',
+    updated_on: r.updated_on || '',
+  };
+}
+
+/** Events that are on the public calendar, by event_id. */
+function calendarEvents_() {
+  const out = {};
+  eventsPayloadCached_().events.forEach((e) => { out[e.event_id] = e; });
+  return out;
+}
+
+/* ---------------------------------------------------------------- sheet helpers */
+
+function table_(name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(name);
+  if (!sheet) throw new Error(`The ${name} tab is missing. Run "Set up tabs".`);
+  const headers = headerRow_(sheet);
+  const last = sheet.getLastRow();
+  const rows = last > 1 ? sheet.getRange(2, 1, last - 1, headers.length).getValues() : [];
+  return { name: name, sheet: sheet, headers: headers, rows: rows, tz: ss.getSpreadsheetTimeZone() };
+}
+
+/** One row as an object of text values. Dates become YYYY-MM-DD. */
+function recordAt_(table, i) {
+  const out = {};
+  table.headers.forEach((h, c) => {
+    const v = table.rows[i][c];
+    out[h] = v instanceof Date ? Utilities.formatDate(v, table.tz, 'yyyy-MM-dd') : String(v === undefined || v === null ? '' : v).trim();
+  });
+  return out;
+}
+
+function findRowIndex_(table, match) {
+  for (let i = 0; i < table.rows.length; i += 1) {
+    if (match(recordAt_(table, i))) return i;
+  }
+  return -1;
+}
+
+/** Writes a record to its row, or adds a new row when index is -1. */
+function saveRecord_(table, index, record) {
+  const dates = DATE_COLUMNS[table.name] || [];
+  const values = table.headers.map((h) => {
+    const v = record[h] === undefined || record[h] === null ? '' : record[h];
+    if (dates.indexOf(h) !== -1 && v) return toDate_(String(v));
+    if (typeof v === 'number') return v;
+    return safeCell_(v);
+  });
+  if (index === -1) table.sheet.appendRow(values);
+  else table.sheet.getRange(index + 2, 1, 1, values.length).setValues([values]);
+}
+
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) throw new Error('The portal is busy. Please try again.');
+  try {
+    return fn();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function log_(user, action, details) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Log');
+  if (sheet) sheet.appendRow([new Date(), safeCell_(user), safeCell_(action), safeCell_(String(details || '').slice(0, MAX_TEXT))]);
+}
+
+function today_() {
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+
+/** Emails are compared in lowercase. A bad email means the token or input was not valid. */
+function normEmail_(value) {
+  const email = String(value || '').trim().toLowerCase();
+  if (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw loginError_('Please sign in again.');
+  return email;
+}

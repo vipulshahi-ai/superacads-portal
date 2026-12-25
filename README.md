@@ -2,14 +2,18 @@
 
 The SuperAcads portal helps our students find programs and contests, see the days left to act, and track their progress.
 
-**Phase 1 (this code):** a public calendar of 40 events with the days left, a page for each event with a playbook, and a Google Sheet as the database.
+**Phase 1 (this code):** a public calendar of 40 events with the days left, a page for each event with a playbook, and a Google Sheet as the database. Students join, then track each event on **My events**: Interested, Registered, Applied, then Selected or Not selected.
+
+Student sign-in opens once we pick the login method. Until then, faculty test the Join and My events pages with a test sign-in link (see [SETUP.md](SETUP.md), step 5).
 
 ## How the parts fit
 
 ```
 Google Sheet "SuperAcads DB"  (private: faculty mentors only)
- ├─ Events, Stages ─────► Apps Script web app ──JSON──► Calendar website (GitHub Pages, docs/)
- └─ Students, Registrations, CheckIns and other tabs     (never leave the sheet)
+ ├─ Events, Stages ──────────► Apps Script web app ──JSON──► Calendar and event pages (anyone)
+ ├─ Students, Registrations ◄─► Apps Script web app ◄─────► Join and My events (each student sees only their own rows)
+ ├─ Funnel                     (fills itself: students per event at each step, for mentors)
+ └─ CheckIns and other tabs    (never leave the sheet)
 
 content/*.csv ──► docs/data/events.json   (saved copy: the website uses it when the sheet is not reachable)
 ```
@@ -27,7 +31,7 @@ Follow [SETUP.md](SETUP.md). It takes about 30 minutes.
 | `docs/` | The website. GitHub Pages serves this folder. |
 | `docs/events/` | Playbooks: one Markdown file per event, named after its `event_id`, for example `gsoc.md`. |
 | `content/` | Seed data: `events.csv` and `stages.csv`. |
-| `apps-script/` | The Google Apps Script code for the sheet. |
+| `apps-script/` | The Google Apps Script code: `Code.gs` (tabs, events feed, menu) and `Portal.gs` (sign-up, tracker, sessions). |
 | `sheet/` | The Excel file for the first copy of the sheet, and the script that builds it. |
 | `scripts/` | Build and check scripts for the data. |
 | `tests/` | Automatic tests. |
@@ -40,6 +44,8 @@ Follow [SETUP.md](SETUP.md). It takes about 30 minutes.
 | Add an event | Add a row in Events, then its rows in Stages. Click **SuperAcads > Check the data**. |
 | Hide an event | Set `status` to `hidden` in Events. |
 | Add a playbook | Add `docs/events/(event_id).md`. Write short steps in simple English. |
+| Give a student a mentor or a level | Edit `mentor_email` or `level` in Students. Students cannot change these. |
+| See who is at which step | Open the Funnel tab. |
 
 ## Days-left colours
 
@@ -60,7 +66,8 @@ You need Node 20 or later. There are no packages to install.
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs all tests, including Code.gs with stand-ins for the Google services. |
+| `npm test` | Runs all tests, including the Apps Script code with stand-ins for the Google services. |
+| `npm run dev` | Runs the whole portal at http://localhost:8787 with a pretend sheet in memory. Open `/dev/sign-in?email=student@example.com` to sign in as a test student. |
 | `npm run check` | Checks the CSV files and that `docs/data/events.json` is up to date. |
 | `npm run build` | Rebuilds `docs/data/events.json` from the CSV files. |
 | `npm run template` | Rebuilds `sheet/superacads-db.xlsx` (needs Python 3 and openpyxl). |
@@ -73,12 +80,13 @@ The tabs, columns and dropdown lists are defined once, in `apps-script/Code.gs`.
 - No student data in this repo. Student data lives only in the Google Sheet.
 - No passwords, API keys or tokens in this repo or in the sheet. Keys go in Apps Script Script Properties.
 - The website writes text only with `textContent` and opens only `https` links.
+- A session token proves who a student is. Apps Script signs it with `SESSION_SECRET`, a key that never leaves Script Properties.
 
 ## Roadmap
 
 | When | What |
 | --- | --- |
 | Phase 1, weeks 1 and 2 | Repo, sheet, events feed, calendar with days left, event pages. **Done.** |
-| Phase 1, week 3 | Sign-up form, registration tracker, daily digest email. |
+| Phase 1, week 3 | Join form and registration tracker (**built**; sign-in waits for the login choice). Daily digest email. |
 | Phase 1, week 4 | Test with 20 students. |
 | Later phases | Weekly check-ins, mentors, feedback, help tickets, points and the contest tracker. |

@@ -3,7 +3,7 @@
 // This file runs Code.gs in a sandbox so the tests and the Excel template can read them.
 //   node scripts/schema.mjs   prints the tabs, columns and dropdown lists as JSON
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -20,10 +20,14 @@ const TABLES = [
  * Returns the tables above plus any top-level functions named in `functions`.
  */
 export function loadAppsScript(globals = {}, functions = []) {
-  const code = readFileSync(join(root, 'apps-script/Code.gs'), 'utf8');
+  // Apps Script runs all .gs files in one shared scope, so they are joined here, Code.gs first.
+  const dir = join(root, 'apps-script');
+  const files = readdirSync(dir).filter((f) => f.endsWith('.gs'))
+    .sort((a, b) => (a === 'Code.gs' ? -1 : b === 'Code.gs' ? 1 : a.localeCompare(b)));
+  const code = files.map((f) => readFileSync(join(dir, f), 'utf8')).join('\n;\n');
   const context = vm.createContext({ console, ...globals });
   const names = [...TABLES, ...functions].join(', ');
-  return vm.runInContext(`${code}\n;({ ${names} });`, context, { filename: 'Code.gs' });
+  return vm.runInContext(`${code}\n;({ ${names} });`, context, { filename: 'apps-script' });
 }
 
 /** The tables as plain JSON values. */
