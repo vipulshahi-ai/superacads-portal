@@ -5,11 +5,9 @@
  *   route "me"        the student's profile and the events they track
  *   route "signup"    creates or updates the student's profile
  *   route "register"  sets the student's status for one event
- *   route "login"     gives out a session token (waits for the login choice)
+ *   routes "firstpassword", "login" and "setpassword" are in Login.gs
  *
- * A session token proves which email is calling. Only the login step depends on the
- * login method (Google sign-in, a one-time code by email, or an ID and password).
- * Everything else here works the same with any of them.
+ * A session token proves which email is calling. Login.gs gives it out after the password check.
  *
  * Writes take a lock, so two students who press Save at the same moment do not clash.
  * This file uses tables from Code.gs only inside functions, so the file order does not matter.
@@ -38,7 +36,9 @@ function doPost(e) {
   }
   try {
     const route = String(body.route || '');
+    if (route === 'firstpassword') return json_(firstPassword_(body));
     if (route === 'login') return json_(login_(body));
+    if (route === 'setpassword') return json_(setPassword_(body));
     const email = checkSessionToken_(body.token);
     if (route === 'me') return json_(myData_(email));
     if (route === 'signup') return json_(signUp_(email, body.profile || {}));
@@ -51,20 +51,34 @@ function doPost(e) {
   }
 }
 
-/**
- * Checks who the student is and gives out a session token.
- * This waits for the login choice. Until then it always says that sign-in opens soon.
- */
-function login_(body) {
-  throw loginError_('Sign-in opens soon.');
-}
-
 /* ---------------------------------------------------------------- sessions */
 
-/** A signed token "<payload>.<signature>". The payload holds the email and the end time. */
-function makeSessionToken_(email, days) {
-  const payload = Utilities.base64EncodeWebSafe(JSON.stringify({ e: normEmail_(email), x: Date.now() + (days || SESSION_DAYS) * 86400000 }));
+/**
+ * A signed token "<payload>.<signature>". The payload holds the email and the end time.
+ * `key` ties the session to the student's password (see sessionKey_), so a new password ends it.
+ * Test sign-in links have no key.
+ */
+function makeSessionToken_(email, days, key) {
+  const data = { e: normEmail_(email), x: Date.now() + (days || SESSION_DAYS) * 86400000 };
+  if (key) data.k = key;
+  return signed_(data);
+}
+
+function signed_(data) {
+  const payload = Utilities.base64EncodeWebSafe(JSON.stringify(data));
   return payload + '.' + sign_(payload);
+}
+
+/** The data inside a signed token that has not ended, or null. */
+function readSigned_(token) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1] || !safeEqual_(sign_(parts[0]), parts[1])) return null;
+  try {
+    const data = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString());
+    return data && Number(data.x) > Date.now() ? data : null;
+  } catch (err) {
+    return null;
+  }
 }
 
 /** Returns the email inside a valid token. Throws a LoginError for anything else. */
@@ -79,7 +93,12 @@ function checkSessionToken_(token) {
     throw loginError_('Please sign in again.');
   }
   if (!data || typeof data.e !== 'string' || !(Number(data.x) > Date.now())) throw loginError_('Your session ended. Please sign in again.');
-  return normEmail_(data.e);
+  const email = normEmail_(data.e);
+  if (data.k) {
+    const row = loginRow_(email);
+    if (!row || sessionKey_(row.password_hash) !== data.k) throw loginError_('Your password changed. Please sign in again.');
+  }
+  return email;
 }
 
 function sign_(payload) {
@@ -89,14 +108,19 @@ function sign_(payload) {
 
 /** The key that signs tokens. Made once and kept in Script Properties. Delete it to sign everyone out. */
 function sessionSecret_() {
+  return secret_('SESSION_SECRET');
+}
+
+/** A random key in Script Properties, made the first time it is needed. */
+function secret_(name) {
   const props = PropertiesService.getScriptProperties();
-  let secret = props.getProperty('SESSION_SECRET');
+  let secret = props.getProperty(name);
   if (secret) return secret;
   return withLock_(() => {
-    secret = props.getProperty('SESSION_SECRET');
+    secret = props.getProperty(name);
     if (!secret) {
       secret = Utilities.getUuid() + Utilities.getUuid();
-      props.setProperty('SESSION_SECRET', secret);
+      props.setProperty(name, secret);
     }
     return secret;
   });
@@ -115,7 +139,7 @@ function loginError_(message) {
   return err;
 }
 
-/** Menu: a sign-in link for one email, to test the pages before the login is ready. It works for 1 day. */
+/** Menu: a sign-in link for one email, to test the pages or help a student. It works for 1 day. */
 function makeTestSignInLink() {
   const ui = SpreadsheetApp.getUi();
   const answer = ui.prompt('Make a test sign-in link', 'Type the email to sign in as:', ui.ButtonSet.OK_CANCEL);
@@ -127,8 +151,7 @@ function makeTestSignInLink() {
     ui.alert('Please type a full email address, like student@college.example');
     return;
   }
-  const site = PropertiesService.getScriptProperties().getProperty('SITE_URL') || DEFAULT_SITE_URL;
-  const link = site.replace(/\/?$/, '/') + 'me.html#session=' + encodeURIComponent(makeSessionToken_(email, 1));
+  const link = siteUrl_() + 'me.html#session=' + encodeURIComponent(makeSessionToken_(email, 1));
   log_('faculty menu', 'test sign-in link', email);
   const style = 'font-family:Arial,sans-serif;font-size:14px';
   const html = HtmlService.createHtmlOutput(
@@ -137,6 +160,11 @@ function makeTestSignInLink() {
     `<textarea readonly style="width:100%;height:80px" onclick="this.select()">${escapeHtml_(link)}</textarea>`)
     .setWidth(480).setHeight(230);
   ui.showModalDialog(html, 'Test sign-in link');
+}
+
+/** The website address, always with a / at the end. */
+function siteUrl_() {
+  return (PropertiesService.getScriptProperties().getProperty('SITE_URL') || DEFAULT_SITE_URL).replace(/\/?$/, '/');
 }
 
 function escapeHtml_(value) {
@@ -200,10 +228,15 @@ function usernameFrom_(value) {
   return v.replace(/^@/, '').slice(0, 40);
 }
 
-/** Script Property STUDENT_EMAIL_DOMAINS, for example "university.edu". Empty means any email. */
-function emailAllowed_(email) {
+/** Script Property STUDENT_EMAIL_DOMAINS, for example "university.edu". It can hold more than one, with commas. */
+function studentDomains_() {
   const raw = PropertiesService.getScriptProperties().getProperty('STUDENT_EMAIL_DOMAINS') || '';
-  const domains = raw.split(',').map((d) => d.trim().toLowerCase().replace(/^@/, '')).filter(String);
+  return raw.split(',').map((d) => d.trim().toLowerCase().replace(/^@/, '')).filter(String);
+}
+
+/** An empty list means any email can use a test link. Password emails need the list (see Login.gs). */
+function emailAllowed_(email) {
+  const domains = studentDomains_();
   return !domains.length || domains.some((d) => email.endsWith('@' + d));
 }
 

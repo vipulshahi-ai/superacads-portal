@@ -5,6 +5,8 @@
 // The real Apps Script code in apps-script/*.gs answers at /exec, so the Join form and
 // "My events" work. To sign in as a test student, open:
 //   http://localhost:8787/dev/sign-in?email=student@example.com
+// Or use the real sign-in with any @example.com email. No email is sent: read the first password at
+//   http://localhost:8787/dev/outbox
 // Nothing is saved: stop the server and the pretend sheet is gone. This is for testing only;
 // GitHub Pages serves the docs/ folder alone and never runs this file.
 
@@ -50,7 +52,7 @@ function pretendSheet() {
   const tabs = Object.fromEntries(Object.keys(TABS).map((tab) => [tab, [TABS[tab]]]));
   tabs.Events.push(...read('events.csv', EVENT_COLUMNS).map((r) => toRow('Events', r)));
   tabs.Stages.push(...read('stages.csv', STAGE_COLUMNS).map((r) => toRow('Stages', r)));
-  return fakeGoogle(tabs, { props: { SITE_URL: `${origin}/` } });
+  return fakeGoogle(tabs, { props: { SITE_URL: `${origin}/`, STUDENT_EMAIL_DOMAINS: 'example.com' } });
 }
 
 const google = pretendSheet();
@@ -102,9 +104,12 @@ const server = createServer(async (req, res) => {
       const token = gs.makeSessionToken_(email, 1);
       return send(res, 302, 'text/plain', 'Signed in', { Location: `/me.html#session=${encodeURIComponent(token)}` });
     }
+    if (url.pathname === '/dev/outbox') {
+      return send(res, 200, 'text/plain; charset=utf-8', google.mails.map((m) => `To: ${m.to}\nSubject: ${m.subject}\n\n${m.body}`).join('\n\n----\n\n') || 'No emails yet.');
+    }
     if (url.pathname === '/dev/sheet') {
       // The pretend sheet's student tabs, to check what the web app saved.
-      const tabs = ['Students', 'Registrations', 'Log'];
+      const tabs = ['Students', 'Registrations', 'Logins', 'Log'];
       return send(res, 200, TYPES['.json'], JSON.stringify(Object.fromEntries(tabs.map((t) => [t, google.sheets[t].rows])), null, 2));
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'Method not allowed');
