@@ -228,3 +228,9 @@ main.narrow { max-width: 720px; }
 #resources .always-item .row-meta { margin-top: 6px; }
 .template-actions { align-items: center; }
 .template > div > :first-child { margin-top: 0; }
+
+/* My work */
+details.panel > summary { cursor: pointer; font-weight: 600; color: var(--brand-dark); }
+.work-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 18px; }
+.work-form .field { margin: 10px 0; align-content: start; }
+.work-form > p { grid-column: 1 / -1; margin: 8px 0 0; }

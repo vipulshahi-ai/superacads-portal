@@ -5,6 +5,7 @@
  *   route "me"        the student's profile and the events they track
  *   route "signup"    creates or updates the student's profile
  *   route "register"  sets the student's status for one event
+ *   routes "addwork" and "removework" are in Work.gs
  *   routes "firstpassword", "login" and "setpassword" are in Login.gs
  *
  * A session token proves which email is calling. Login.gs gives it out after the password check.
@@ -43,6 +44,8 @@ function doPost(e) {
     if (route === 'me') return json_(myData_(email));
     if (route === 'signup') return json_(signUp_(email, body.profile || {}));
     if (route === 'register') return json_(setRegistration_(email, body.registration || {}));
+    if (route === 'addwork') return json_(addWork_(email, body.work || {}));
+    if (route === 'removework') return json_(removeWork_(email, body.work_id));
     return json_({ ok: false, problems: ['Unknown route'] });
   } catch (err) {
     if (err && err.name === 'LoginError') return json_({ ok: false, login: true, problems: [err.message] });
@@ -300,7 +303,7 @@ function regId_(eventId, rollNo) {
   return `${eventId}-${roll || Utilities.getUuid().slice(0, 8)}`;
 }
 
-/** The student's profile and tracked events. The page adds dates from the public calendar. */
+/** The student's profile, tracked events and work. The page adds dates from the public calendar. */
 function myData_(email) {
   const students = table_('Students');
   const si = findRowIndex_(students, (r) => r.email.toLowerCase() === email);
@@ -312,7 +315,7 @@ function myData_(email) {
     const r = recordAt_(regs, i);
     if (r.email.toLowerCase() === email) mine.push(registrationView_(r, events[r.event_id]));
   }
-  return { ok: true, email: email, signed_up: true, student: studentView_(recordAt_(students, si)), registrations: mine };
+  return { ok: true, email: email, signed_up: true, student: studentView_(recordAt_(students, si)), registrations: mine, work: myWork_(email, events) };
 }
 
 function registrationView_(r, event) {

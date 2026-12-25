@@ -71,3 +71,19 @@ export const STATUS_LABELS = {
   'not selected': 'Not selected',
   withdrawn: 'Stopped',
 };
+
+export const WORK_TYPES = {
+  PR: 'Pull request',
+  contest: 'Contest result',
+  notebook: 'Notebook',
+  proposal: 'Proposal',
+  certificate: 'Certificate',
+  award: 'Award or prize',
+};
+
+export const WORK_CHECKS = {
+  '': 'Waiting for a mentor',
+  auto: 'Found on GitHub',
+  mentor: 'Checked by a mentor',
+  'not accepted': 'Not accepted',
+};
