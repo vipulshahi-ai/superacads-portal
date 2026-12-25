@@ -20,7 +20,7 @@ const CACHE_KEY = 'events_payload_v1';
 const CACHE_SECONDS = 300;
 
 // The seed CSVs in the GitHub repo. Set SEED_BASE_URL in Script Properties if the repo moves.
-const DEFAULT_SEED_BASE_URL = 'https://raw.githubusercontent.com/bipulshahi/superacads-portal/main/content/';
+const DEFAULT_SEED_BASE_URL = 'https://raw.githubusercontent.com/vipulshahi-ai/superacads-portal/main/content/';
 
 const TRACKS = ['open-source', 'coding', 'hackathons', 'data-ai', 'quant', 'research'];
 
