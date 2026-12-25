@@ -11,8 +11,10 @@ export const ist = (day) => new Date(`${day}T00:00:00+05:30`);
 const isBlank = (v) => v === '' || v === undefined || v === null;
 
 export function fakeSheet(name, rows) {
+  const formats = {};
   const sheet = {
     rows,
+    formats,
     getName: () => name,
     getLastRow() {
       let n = rows.length;
@@ -40,6 +42,10 @@ export function fakeSheet(name, rows) {
             rows[row - 1 + i] ??= [];
             rows[row - 1 + i][col - 1 + j] = v;
           }));
+          return this;
+        },
+        setNumberFormat(format) {
+          for (let i = 0; i < numRows; i += 1) for (let j = 0; j < numCols; j += 1) formats[`${row + i}:${col + j}`] = format;
           return this;
         },
       };

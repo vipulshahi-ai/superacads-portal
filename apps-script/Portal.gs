@@ -208,7 +208,7 @@ function cleanProfile_(input) {
     consent: input.consent === true || input.consent === 'yes' ? 'yes' : 'no',
   };
   if (profile.name.length < 2) problems.push('Type your full name.');
-  if (!/^[A-Z0-9/-]{3,20}$/.test(profile.roll_no)) problems.push('Type your roll number. Use letters, numbers, / or -.');
+  if (!/^[A-Z0-9][A-Z0-9/-]{2,19}$/.test(profile.roll_no)) problems.push('Type your roll number. Use letters, numbers, / or -.');
   if (!profile.branch) problems.push('Type your branch.');
   if (!(Number.isInteger(profile.year) && profile.year >= 1 && profile.year <= 5)) problems.push('Pick your year: 1 to 5.');
   if (!tracks.length) problems.push('Pick at least one track.');
@@ -376,8 +376,15 @@ function saveRecord_(table, index, record) {
     if (typeof v === 'number') return v;
     return safeCell_(v);
   });
-  if (index === -1) table.sheet.appendRow(values);
-  else table.sheet.getRange(index + 2, 1, 1, values.length).setValues([values]);
+  // appendRow drops the column formats, so a new row goes in by its row number and sets them first.
+  const row = index === -1 ? table.sheet.getLastRow() + 1 : index + 2;
+  if (row > table.sheet.getMaxRows()) table.sheet.insertRowsAfter(table.sheet.getMaxRows(), 1);
+  const texts = TEXT_COLUMNS[table.name] || [];
+  table.headers.forEach((h, c) => {
+    const format = dates.indexOf(h) !== -1 ? 'yyyy-mm-dd' : texts.indexOf(h) !== -1 ? '@' : '';
+    if (format) table.sheet.getRange(row, c + 1).setNumberFormat(format);
+  });
+  table.sheet.getRange(row, 1, 1, values.length).setValues([values]);
 }
 
 function withLock_(fn) {
