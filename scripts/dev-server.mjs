@@ -7,6 +7,7 @@
 //   http://localhost:8787/dev/sign-in?email=student@example.com
 // Or use the real sign-in with any @example.com email. No email is sent: read the first password at
 //   http://localhost:8787/dev/outbox
+// To run the daily GitHub check with a pretend answer, open http://localhost:8787/dev/check-github
 // Nothing is saved: stop the server and the pretend sheet is gone. This is for testing only;
 // GitHub Pages serves the docs/ folder alone and never runs this file.
 
@@ -39,6 +40,20 @@ const TYPES = {
   '.ico': 'image/x-icon',
 };
 
+/** Every student with a GitHub username gets one merged pull request. */
+function pretendGitHub(url) {
+  const logins = [...url.searchParams.get('q').matchAll(/author:(\S+)/g)].map((m) => m[1]);
+  return {
+    code: 200,
+    items: logins.map((login, i) => ({
+      html_url: `https://github.com/example-org/example-project/pull/${i + 1}`,
+      title: 'Fix a broken link in the guide',
+      user: { login },
+      pull_request: { merged_at: new Date(Date.now() - 86400000).toISOString() },
+    })),
+  };
+}
+
 /** Fills the pretend sheet from content/*.csv, the same rows "Load seed data" puts in the real one. */
 function pretendSheet() {
   const { TABS, DATE_COLUMNS } = loadSchema();
@@ -52,11 +67,11 @@ function pretendSheet() {
   const tabs = Object.fromEntries(Object.keys(TABS).map((tab) => [tab, [TABS[tab]]]));
   tabs.Events.push(...read('events.csv', EVENT_COLUMNS).map((r) => toRow('Events', r)));
   tabs.Stages.push(...read('stages.csv', STAGE_COLUMNS).map((r) => toRow('Stages', r)));
-  return fakeGoogle(tabs, { props: { SITE_URL: `${origin}/`, STUDENT_EMAIL_DOMAINS: 'example.com' } });
+  return fakeGoogle(tabs, { props: { SITE_URL: `${origin}/`, STUDENT_EMAIL_DOMAINS: 'example.com' }, github: pretendGitHub });
 }
 
 const google = pretendSheet();
-const gs = loadAppsScript(google.globals, ['doGet', 'doPost', 'makeSessionToken_']);
+const gs = loadAppsScript(google.globals, ['doGet', 'doPost', 'makeSessionToken_', 'checkGitHubWork']);
 
 function send(res, status, type, body, headers = {}) {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', ...headers });
@@ -107,9 +122,12 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/dev/outbox') {
       return send(res, 200, 'text/plain; charset=utf-8', google.mails.map((m) => `To: ${m.to}\nSubject: ${m.subject}\n\n${m.body}`).join('\n\n----\n\n') || 'No emails yet.');
     }
+    if (url.pathname === '/dev/check-github') {
+      return send(res, 200, TYPES['.json'], JSON.stringify(gs.checkGitHubWork()));
+    }
     if (url.pathname === '/dev/sheet') {
       // The pretend sheet's student tabs, to check what the web app saved.
-      const tabs = ['Students', 'Registrations', 'Logins', 'Log'];
+      const tabs = ['Students', 'Registrations', 'Work', 'Logins', 'Log'];
       return send(res, 200, TYPES['.json'], JSON.stringify(Object.fromEntries(tabs.map((t) => [t, google.sheets[t].rows])), null, 2));
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'Method not allowed');

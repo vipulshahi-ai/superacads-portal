@@ -21,6 +21,7 @@ function setup(props = {}) {
     Stages: [TABS.Stages, ['gsoc-apply', 'gsoc', 'apply', 'Apply', ist('2027-03-15'), ist('2027-03-30'), 'official', '', ist('2026-12-25'), 95]],
     Students: [TABS.Students],
     Registrations: [TABS.Registrations],
+    Work: [TABS.Work],
     Log: [TABS.Log],
   }, { props });
   const gs = loadAppsScript(google.globals, FUNCTIONS);

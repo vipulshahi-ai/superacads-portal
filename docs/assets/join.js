@@ -61,7 +61,8 @@ function renderForm(config, email, student) {
     el('fieldset', { className: 'field' },
       el('legend', { className: 'field-label' }, 'Your profiles (you can skip these)'),
       el('p', { className: 'hint' }, 'Type your username, or paste the link to your profile.'),
-      PROFILE_SITES.map(([key, label]) => field(label, sites[key]))),
+      PROFILE_SITES.map(([key, label]) => field(label, sites[key],
+        key === 'github' ? 'We use it to find your public merged pull requests every day.' : null))),
     el('label', { className: 'check consent' }, consent,
       'My mentors and the SuperAcads faculty can see my profile and my progress.'),
     el('p', {}, save));

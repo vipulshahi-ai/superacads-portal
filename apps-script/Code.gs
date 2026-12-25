@@ -15,6 +15,7 @@
  * TABS, CHOICES and the other tables below are the one place where the sheet's columns are
  * defined. scripts/schema.mjs reads them for the tests and for the Excel template.
  * Portal.gs holds student sign-up and the registration tracker (doPost). Login.gs holds sign-in.
+ * Work.gs holds students' work, the daily GitHub check and the Progress tab.
  */
 
 const CACHE_KEY = 'events_payload_v1';
@@ -34,7 +35,7 @@ const TABS = {
   Registrations: ['reg_id', 'email', 'event_id', 'status', 'proof_link', 'team_id', 'updated_on'],
   Teams: ['team_id', 'event_id', 'team_name', 'member_emails', 'captain', 'coach_email', 'status'],
   CheckIns: ['week', 'email', 'done', 'hours', 'next', 'blocker', 'links', 'mood'],
-  Work: ['email', 'event_id', 'type', 'link', 'checked_by', 'points', 'date'],
+  Work: ['work_id', 'email', 'event_id', 'type', 'title', 'link', 'checked_by', 'points', 'date'],
   Feedback: ['from_email', 'to_email', 'about', 'score', 'text', 'date'],
   Tickets: ['ticket_id', 'email', 'topic', 'text', 'status', 'owner', 'opened_on', 'closed_on'],
   Points: ['email', 'reason', 'points', 'date'],
@@ -52,7 +53,7 @@ const CHOICES = {
   Mentors: { type: ['faculty', 'peer'] },
   Registrations: { status: ['interested', 'registered', 'applied', 'selected', 'not selected', 'withdrawn'] },
   Teams: { status: ['forming', 'registered', 'competing', 'done', 'withdrawn'] },
-  Work: { type: ['PR', 'contest', 'notebook', 'proposal'], checked_by: ['auto', 'mentor'] },
+  Work: { type: ['PR', 'contest', 'notebook', 'proposal', 'certificate', 'award'], checked_by: ['auto', 'mentor', 'not accepted'] },
   Feedback: { about: ['check-in', 'proposal', 'session'] },
   Tickets: { status: ['open', 'in progress', 'closed'] },
   Contests: { track: TRACKS, added_by: ['auto', 'rule', 'hand'] },
@@ -136,7 +137,12 @@ const COLUMN_NOTES = {
     hours: 'Hours of work this week.',
     mood: '1 = stuck, 5 = going great.',
   },
-  Work: { link: 'Link to the PR, contest profile, notebook or proposal.', points: 'Points given for this proof.' },
+  Work: {
+    work_id: 'Filled by the script.',
+    link: 'Link to the PR, contest profile, notebook, proposal, certificate or award.',
+    checked_by: 'Empty = waiting for a mentor. Open the link, then pick mentor or not accepted. auto = found on GitHub.',
+    points: 'Points given for this proof.',
+  },
   Feedback: { score: '1 to 5.' },
   Log: { time: 'Date and time, India time.' },
   Logins: { email: 'Filled by the script. It holds scrambled codes, never passwords. To make a student start again, delete their row.' },
@@ -212,6 +218,9 @@ function onOpen() {
     .addItem('Add new events from GitHub', 'loadSeedFromRepo')
     .addItem('Check the data', 'checkData')
     .addSeparator()
+    .addItem('Turn on the daily GitHub check', 'turnOnDailyCheck')
+    .addItem('Check GitHub now', 'checkGitHubNow')
+    .addSeparator()
     .addItem('Make a test sign-in link', 'makeTestSignInLink')
     .addToUi();
 }
@@ -235,6 +244,7 @@ function setupTabs() {
   });
   addDaysLeftFormula_(ss.getSheetByName('Stages'));
   addFunnelTab_(ss);
+  addProgressTab_(ss);
   ss.getSheetByName('Logins').hideSheet();
   clearCache_();
   notify_('SuperAcads tabs are ready.');

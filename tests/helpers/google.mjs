@@ -27,6 +27,10 @@ export function fakeSheet(name, rows) {
       rows.push([...values]);
       return sheet;
     },
+    deleteRow(row) {
+      rows.splice(row - 1, 1);
+      return sheet;
+    },
     getRange(row, col, numRows = 1, numCols = 1) {
       return {
         getValues: () => Array.from({ length: numRows }, (_, i) =>
@@ -49,9 +53,10 @@ const toSigned = (buf) => Array.from(buf, (b) => (b > 127 ? b - 256 : b));
 
 /**
  * Builds the services. `tabs` maps tab names to rows (header row first).
+ * `github` answers GitHub searches: it gets the URL and returns { code, items }.
  * `files` maps CSV file names to text for UrlFetchApp. `props` holds Script Properties.
  */
-export function fakeGoogle(tabs, { files = {}, props = {} } = {}) {
+export function fakeGoogle(tabs, { files = {}, props = {}, github = () => ({ code: 200, items: [] }) } = {}) {
   const sheets = Object.fromEntries(Object.entries(tabs).map(([name, rows]) => [name, fakeSheet(name, rows)]));
   const cache = new Map();
   const fetched = [];
@@ -68,6 +73,7 @@ export function fakeGoogle(tabs, { files = {}, props = {} } = {}) {
       formatDate: (date, timeZone) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date),
       parseCsv,
       getUuid: () => randomUUID(),
+      sleep() {},
       base64EncodeWebSafe: (v) => toBytes(v).toString('base64').replace(/\+/g, '-').replace(/\//g, '_'),
       base64DecodeWebSafe: (s) => toSigned(Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64')),
       newBlob: (bytes) => ({ getDataAsString: () => toBytes(bytes).toString('utf8') }),
@@ -81,6 +87,10 @@ export function fakeGoogle(tabs, { files = {}, props = {} } = {}) {
     UrlFetchApp: {
       fetch(url, options) {
         fetched.push({ url, options });
+        if (url.startsWith('https://api.github.com/')) {
+          const { code, items } = github(new URL(url));
+          return { getResponseCode: () => code, getContentText: () => JSON.stringify({ items }) };
+        }
         const name = url.split('/').pop();
         return { getResponseCode: () => (name in files ? 200 : 404), getContentText: () => files[name] ?? '' };
       },

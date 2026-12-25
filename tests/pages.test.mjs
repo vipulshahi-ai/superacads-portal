@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STATUS_LABELS, apiUrl } from '../docs/assets/api.js';
+import { STATUS_LABELS, WORK_CHECKS, WORK_TYPES, apiUrl } from '../docs/assets/api.js';
 import { loadSchema } from '../scripts/schema.mjs';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
@@ -44,5 +44,8 @@ test('the web app address must use https, except on this computer for testing', 
 });
 
 test('the tracker statuses on the website match the sheet', () => {
-  assert.deepEqual(Object.keys(STATUS_LABELS), loadSchema().CHOICES.Registrations.status);
+  const { CHOICES } = loadSchema();
+  assert.deepEqual(Object.keys(STATUS_LABELS), CHOICES.Registrations.status);
+  assert.deepEqual(Object.keys(WORK_TYPES), CHOICES.Work.type);
+  assert.deepEqual(Object.keys(WORK_CHECKS), ['', ...CHOICES.Work.checked_by]);
 });

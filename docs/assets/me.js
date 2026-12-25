@@ -2,8 +2,8 @@
 // Interested, Registered, Applied, then Selected or Not selected.
 
 import { buildTimeline, formatDate, formatRange, todayIST } from './deadlines.js';
-import { el, loadConfig, loadData } from './data.js';
-import { STATUS_LABELS, callApi, getSession, signOut, takeSessionFromLink } from './api.js';
+import { el, loadConfig, loadData, outLink } from './data.js';
+import { STATUS_LABELS, WORK_CHECKS, WORK_TYPES, callApi, getSession, signOut, takeSessionFromLink } from './api.js';
 import { renderSignIn } from './signin.js';
 
 const FINAL = new Set(['selected', 'not selected', 'withdrawn']);
@@ -108,8 +108,88 @@ function addForm(tracked) {
   return form;
 }
 
+function labelled(label, input) {
+  return el('label', { className: 'field' }, el('span', { className: 'field-label' }, label), input);
+}
+
+function workForm(registrations) {
+  const type = el('select', {}, Object.entries(WORK_TYPES).map(([key, label]) => el('option', { value: key }, label)));
+  const event = el('select', {},
+    el('option', { value: '' }, 'No event'),
+    registrations.map((r) => el('option', { value: r.event_id }, r.event_name)));
+  const title = el('input', { maxlength: 120, placeholder: 'Example: SWoC certificate' });
+  const link = el('input', { type: 'url', maxlength: 300, placeholder: 'https://…' });
+  const date = el('input', { type: 'date', max: state.today, value: state.today });
+  const note = el('span', { className: 'row-note', 'aria-live': 'polite' });
+  const add = el('button', { type: 'submit', className: 'button small' }, 'Add');
+  const form = el('form', { className: 'form work-form', novalidate: true },
+    labelled('What is it?', type), labelled('Title', title), labelled('Link that shows it', link),
+    labelled('Event', event), labelled('Date', date),
+    el('p', { className: 'tracker-form' }, add, note));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    add.disabled = true;
+    note.textContent = 'Saving…';
+    note.classList.remove('bad');
+    const answer = await callApi(state.config, 'addwork', {
+      work: { type: type.value, title: title.value, link: link.value.trim(), event_id: event.value, date: date.value },
+    });
+    add.disabled = false;
+    if (answer.login) return onLoginError(answer);
+    if (!answer.ok) {
+      note.textContent = (answer.problems || ['Please try again.']).join(' ');
+      note.classList.add('bad');
+      return undefined;
+    }
+    return refresh();
+  });
+  return el('details', { className: 'panel' }, el('summary', {}, 'Add work or a recognition'), form);
+}
+
+function workRow(item) {
+  const note = el('span', { className: 'row-note', 'aria-live': 'polite' });
+  const remove = item.checked_by ? null : el('button', {
+    type: 'button',
+    className: 'link',
+    onclick: async () => {
+      remove.disabled = true;
+      const answer = await callApi(state.config, 'removework', { work_id: item.work_id });
+      if (answer.login) return onLoginError(answer);
+      if (answer.ok) return refresh();
+      remove.disabled = false;
+      note.textContent = (answer.problems || ['Please try again.']).join(' ');
+      return undefined;
+    },
+  }, 'Remove');
+  const tone = { auto: 'green', mentor: 'green', 'not accepted': 'red' }[item.checked_by] || 'grey';
+  return el('li', { className: 'row' },
+    el('div', { className: 'row-when' }, el('span', { className: `chip tone-${tone}` }, WORK_CHECKS[item.checked_by] || WORK_CHECKS[''])),
+    el('div', { className: 'row-what' },
+      el('div', { className: 'row-title' }, outLink(item.link, item.title, 'event-name')),
+      el('div', { className: 'row-meta' },
+        el('span', { className: 'stage-label' }, WORK_TYPES[item.type] || item.type),
+        item.date ? el('span', { className: 'dates' }, formatDate(item.date)) : null,
+        item.event_name ? el('span', {}, item.event_name) : null,
+        remove, note)));
+}
+
+function workSection(work, registrations, student) {
+  return [
+    el('h2', { className: 'month' }, `My work and recognitions (${work.length})`),
+    el('p', { className: 'hint' },
+      student.github
+        ? `We look for merged pull requests by ${student.github} on GitHub every day. You do not need to add them.`
+        : ['Add your GitHub username to ', el('a', { href: 'join.html' }, 'your profile'), '. Then we find your merged pull requests every day.'],
+      ' Add other work, certificates and awards here. A mentor checks each one.'),
+    workForm(registrations),
+    work.length
+      ? el('ul', { className: 'rows' }, work.map(workRow))
+      : el('p', { className: 'empty' }, 'Nothing here yet. Your first merged pull request or certificate goes here.'),
+  ];
+}
+
 function render() {
-  const { student, registrations } = state.me;
+  const { student, registrations, work = [] } = state.me;
   const next = nextStages();
   const tracked = new Set(registrations.map((r) => r.event_id));
   const sortDate = (r) => next.get(r.event_id)?.status.sortDate || '9999-12-31';
@@ -125,12 +205,13 @@ function render() {
         student.mentor_email ? `Mentor: ${student.mentor_email}. ` : 'Your mentor comes soon. ',
         el('a', { href: 'join.html' }, 'Edit my profile'), ' · ',
         el('button', { type: 'button', className: 'link', onclick: signOut }, 'Sign out'))),
-    addForm(tracked),
+    addForm(tracked) || '',
     el('h2', { className: 'month' }, `My events (${regs.length})`),
     el('p', { className: 'hint' }, 'Move each event along: Interested, Registered, Applied, then Selected or Not selected. Add a proof link when you have one.'),
     regs.length
       ? el('ul', { className: 'rows' }, regs.map((r) => trackedRow(r, next)))
-      : el('p', { className: 'empty' }, 'You track no events yet. Pick one above, or open an event on the calendar.'));
+      : el('p', { className: 'empty' }, 'You track no events yet. Pick one above, or open an event on the calendar.'),
+    ...workSection(work, regs, student));
 }
 
 async function refresh() {
