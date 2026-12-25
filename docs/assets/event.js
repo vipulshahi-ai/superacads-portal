@@ -90,6 +90,10 @@ async function main() {
   if (playbook) {
     article.append(el('h2', {}, 'How to prepare'), renderMarkdown(playbook));
   }
+  if (Object.hasOwn(TRACKS, event.track)) {
+    article.append(el('p', { className: 'actions' },
+      el('a', { href: `resources.html?track=${encodeURIComponent(event.track)}`, className: 'button secondary' }, `${TRACKS[event.track]} resources and templates`)));
+  }
   document.getElementById('event').replaceChildren(article);
 }
 

@@ -1,0 +1,30 @@
+resource_id,title,track,kind,level,link,summary,checked_on
+first-contributions,First Contributions,open-source,practice,start,https://github.com/firstcontributions/first-contributions,"Make your first pull request on a practice project. It shows each step: fork, clone, branch, commit and push.",2026-12-25
+learn-git-branching,Learn Git Branching,open-source,practice,start,https://learngitbranching.js.org/,Learn Git in your browser. You type commands and see the branches move.,2026-12-25
+how-to-contribute,How to contribute to open source,open-source,guide,start,https://opensource.guide/how-to-contribute/,"How to find a project, talk to its team and send your first change.",2026-12-25
+good-first-issue,Good First Issue,open-source,tool,start,https://goodfirstissue.dev/,Find beginner issues in popular projects. Pick your programming language first.,2026-12-25
+github-contributing,Contributing to open source on GitHub,open-source,guide,start,https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source,GitHub's own guide to finding a project and sending a pull request.,2026-12-25
+pro-git,Pro Git book,open-source,guide,next,https://git-scm.com/book/en/v2,The full Git book. Read chapters 1 to 3 first.,2026-12-25
+gsoc-proposal-guide,GSoC guide: writing a proposal,open-source,guide,next,https://google.github.io/gsocguides/student/writing-a-proposal,The parts of a good GSoC proposal. Read it before you use our proposal template.,2026-12-25
+usaco-guide,USACO Guide,coding,course,start,https://usaco.guide/,A free step-by-step path for competitive programming. Start with Bronze.,2026-12-25
+codeforces-edu,Codeforces EDU,coding,course,next,https://codeforces.com/edu/courses,Lessons with practice problems on Codeforces. Some lessons come from ITMO University.,2026-12-25
+cses,CSES Problem Set,coding,practice,start,https://cses.fi/problemset/,About 400 problems sorted by topic. Start with Introductory Problems.,2026-12-25
+cp-algorithms,CP-Algorithms,coding,guide,next,https://cp-algorithms.com/,Clear articles on the algorithms and data structures that contests use.,2026-12-25
+visualgo,VisuAlgo,coding,tool,start,https://visualgo.net/en,Watch algorithms and data structures work as animations.,2026-12-25
+mlh-first-hackathon,Your first hackathon (MLH),hackathons,guide,start,https://blog.mlh.com/your-first-hackathon-10-07-2013,Major League Hacking explains what happens at a hackathon and how to prepare.,2026-12-25
+kaggle-learn,Kaggle Learn,data-ai,course,start,https://www.kaggle.com/learn,"Free short courses: Python, Pandas, data visualization and machine learning.",2026-12-25
+ml-crash-course,Google Machine Learning Crash Course,data-ai,course,start,https://developers.google.com/machine-learning/crash-course,"Videos, visuals and exercises on machine learning. Take any module on its own.",2026-12-25
+fastai,Practical Deep Learning for Coders (fast.ai),data-ai,course,next,https://course.fast.ai/,A free deep learning course. You need about one year of coding experience.,2026-12-25
+wqu-statistics,Statistics Essentials (WorldQuant University),quant,course,start,https://www.wqu.edu/programs/essential-courses/statistics,A free course from averages to regression. You take a short admission test first.,2026-12-25
+mit-probability,Probability (MIT 6.041SC),quant,course,next,https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/,"Free MIT lecture videos, problem sets and exams with solutions.",2026-12-25
+project-euler,Project Euler,quant,practice,start,https://projecteuler.net/,Maths problems that you solve with code.,2026-12-25
+jane-street-puzzles,Jane Street puzzles,quant,practice,next,https://www.janestreet.com/puzzles/,"A new puzzle every month or two, with an archive of old puzzles.",2026-12-25
+read-a-paper,How to read an engineering research paper,research,guide,start,https://cseweb.ucsd.edu/~wgg/CSE210/howtoread.html,The questions to ask while you read a paper. By a professor at UC San Diego.,2026-12-25
+google-tech-writing,Google Technical Writing,research,course,start,https://developers.google.com/tech-writing,"Lessons on clear technical writing. Useful for papers, proposals and docs.",2026-12-25
+overleaf-latex,Learn LaTeX in 30 minutes (Overleaf),research,guide,start,https://www.overleaf.com/learn/latex/Learn_LaTeX_in_30_minutes,Write your first paper-style document with maths and tables.,2026-12-25
+zotero,Zotero,research,tool,start,https://www.zotero.org/,A free tool that saves your papers and makes your reference list.,2026-12-25
+first-message,First message to a project,open-source,template,start,,Say hello in a project's chat or ask to work on an issue.,2026-12-25
+pull-request,Pull request description,open-source,template,start,,Help the maintainer review your change fast.,2026-12-25
+proposal,Open source proposal,open-source,template,next,,"For GSoC, Winter of Code and other programs that ask for a proposal.",2026-12-25
+pitch,Hackathon pitch,hackathons,template,start,,"A 3-minute pitch: problem, solution, demo and next step.",2026-12-25
+paper-notes,Paper notes,research,template,start,,One page of notes for each paper you read.,2026-12-25
