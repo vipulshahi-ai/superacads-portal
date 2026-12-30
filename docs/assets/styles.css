@@ -178,6 +178,7 @@ main.narrow { max-width: 720px; }
 .form .field .field { margin: 8px 0; }
 .field-label { font-weight: 600; font-size: 14px; padding: 0; }
 .hint { font-size: 13px; color: var(--muted); margin: 0; }
+.meanings { padding-left: 18px; margin: 2px 0 8px; }
 .form input:not([type='checkbox']), .form select, .tracker-form input, .tracker-form select {
   font: inherit;
   font-size: 15px;

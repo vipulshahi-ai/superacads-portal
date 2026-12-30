@@ -54,6 +54,11 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
+/** A short list of words and what they mean: [["Registered", "you signed up."], ...]. */
+export function meanings(pairs) {
+  return el('ul', { className: 'hint meanings' }, pairs.map(([word, text]) => el('li', {}, el('strong', {}, word), `: ${text}`)));
+}
+
 /** A link that opens outside the portal, or plain text when the URL is not https. */
 export function outLink(href, text, className) {
   const url = safeUrl(href);

@@ -1,7 +1,7 @@
 // Join page: the student's sign-up form, and later the place to edit the profile.
 
-import { el, loadConfig, loadData } from './data.js';
-import { STATUS_LABELS, callApi, getSession, signOut, takeSessionFromLink } from './api.js';
+import { el, loadConfig, loadData, meanings } from './data.js';
+import { STATUS_LABELS, STATUS_MEANINGS, callApi, getSession, signOut, takeSessionFromLink } from './api.js';
 import { renderSignIn } from './signin.js';
 
 // portal-config.json can change this list with "join_programs".
@@ -47,7 +47,8 @@ function programFields(config, data, registrations) {
   return {
     node: el('fieldset', { className: 'field' },
       el('legend', { className: 'field-label' }, 'Your programs'),
-      el('p', { className: 'hint' }, 'Did you register? Did they select you? Pick your status now. Come back and change it when it changes.'),
+      el('p', { className: 'hint' }, 'Pick your status now. Come back and change it when it changes.'),
+      meanings(STATUS_MEANINGS),
       rows.map((r) => field(r.event.name, r.select)),
       others.length ? el('div', { className: 'field' },
         el('span', { className: 'field-label' }, 'Another program (you can skip it)'), other, otherStatus) : null),
