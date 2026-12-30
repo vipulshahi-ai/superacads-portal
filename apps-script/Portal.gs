@@ -208,7 +208,7 @@ function saveProfile_(email, profile) {
 
 /**
  * Cleans the sign-up form. Returns { profile, problems } with problems in simple English.
- * The Join form asks only for name, roll number, GitHub and consent. The other columns are optional:
+ * The Join form asks only for name, roll number, mobile number, GitHub and consent. The other columns are optional:
  * one that the form does not send is left out here, so the sheet keeps its old value.
  */
 function cleanProfile_(input) {
@@ -222,6 +222,8 @@ function cleanProfile_(input) {
   };
   if (profile.name.length < 2) problems.push('Type your full name.');
   if (!/^[A-Z0-9][A-Z0-9/-]{2,19}$/.test(profile.roll_no)) problems.push('Type your roll number. Use letters, numbers, / or -.');
+  profile.phone = phoneFrom_(input.phone);
+  if (!profile.phone) problems.push('Type your mobile number: 10 digits, or + and the country code. If you do not see the box for it, refresh the page.');
   if (has('branch')) profile.branch = text(input.branch, 40);
   if (has('year') && input.year !== '') {
     profile.year = Number(input.year);
@@ -238,6 +240,19 @@ function cleanProfile_(input) {
   });
   if (profile.consent !== 'yes') problems.push('Tick the box to let your mentors see your progress.');
   return { profile: profile, problems: problems };
+}
+
+/**
+ * Digits only, or "" when the number is not valid. Indian numbers become 10 digits, so "+91 98765 43210" and
+ * "098765 43210" are the same. Numbers from other countries need + and the country code.
+ */
+function phoneFrom_(value) {
+  const raw = String(value === undefined || value === null ? '' : value).trim();
+  if (!/^\+?[0-9 ().-]{8,25}$/.test(raw)) return '';
+  const digits = raw.replace(/[^0-9]/g, '');
+  const indian = digits.replace(/^(0|91)(?=[0-9]{10}$)/, '');
+  if (/^[6-9][0-9]{9}$/.test(indian)) return indian;
+  return raw.charAt(0) === '+' && !/^\+\s*91/.test(raw) && /^[1-9][0-9]{10,14}$/.test(digits) ? digits : '';
 }
 
 /** "https://github.com/asha" and "@asha" both become "asha". */
@@ -270,6 +285,7 @@ function studentView_(r) {
     branch: r.branch,
     year: Number(r.year) || null,
     tracks: String(r.tracks || '').split(',').map((t) => t.trim()).filter(String),
+    phone: String(r.phone || '').length > 10 ? '+' + r.phone : r.phone || '',
     github: r.github || '',
     codeforces: r.codeforces || '',
     kaggle: r.kaggle || '',

@@ -2,8 +2,8 @@
 // Interested, Registered, Applied, then Selected or Not selected.
 
 import { buildTimeline, formatDate, formatRange, todayIST } from './deadlines.js';
-import { el, loadConfig, loadData, outLink } from './data.js';
-import { STATUS_LABELS, WORK_CHECKS, WORK_TYPES, callApi, getSession, signOut, takeSessionFromLink } from './api.js';
+import { el, loadConfig, loadData, meanings, outLink } from './data.js';
+import { STATUS_LABELS, STATUS_MEANINGS, WORK_CHECKS, WORK_TYPES, callApi, getSession, signOut, takeSessionFromLink } from './api.js';
 import { renderSignIn } from './signin.js';
 
 const FINAL = new Set(['selected', 'not selected', 'withdrawn']);
@@ -207,7 +207,8 @@ function render() {
         el('button', { type: 'button', className: 'link', onclick: signOut }, 'Sign out'))),
     addForm(tracked) || '',
     el('h2', { className: 'month' }, `My events (${regs.length})`),
-    el('p', { className: 'hint' }, 'Move each event along: Interested, Registered, Applied, then Selected or Not selected. Add a proof link when you have one.'),
+    el('p', { className: 'hint' }, 'Change the status when something happens. Add a proof link when you have one.'),
+    meanings(STATUS_MEANINGS),
     regs.length
       ? el('ul', { className: 'rows' }, regs.map((r) => trackedRow(r, next)))
       : el('p', { className: 'empty' }, 'You track no events yet. Pick one above, or open an event on the calendar.'),
@@ -223,7 +224,7 @@ async function refresh() {
   if (!me.signed_up) {
     return box().replaceChildren(el('section', { className: 'panel' },
       el('h1', {}, 'Join SuperAcads first'),
-      el('p', {}, 'Tell us your name, roll number and programs. It takes 1 minute.'),
+      el('p', {}, 'Tell us your name, roll number, mobile number and programs. It takes 1 minute.'),
       el('p', {}, el('a', { href: 'join.html', className: 'button' }, 'Join SuperAcads'))));
   }
   state.me = me;

@@ -72,6 +72,13 @@ export const STATUS_LABELS = {
   withdrawn: 'Stopped',
 };
 
+/** [status, what it means], shown next to the status lists on Join and My events. */
+export const STATUS_MEANINGS = [
+  ['Registered', 'you signed up on the program website.'],
+  ['Applied', 'you also sent your application or proposal.'],
+  ['Selected', 'the program accepted you.'],
+];
+
 export const WORK_TYPES = {
   PR: 'Pull request',
   contest: 'Contest result',

@@ -43,7 +43,7 @@ You now have 16 tabs. Events and Stages hold 40 events and 68 dates. The ReadMe 
 
 "Set up tabs" adds dropdowns, header notes, one days_left formula, and the Funnel, Progress and Programs tabs. It sets the sheet to India time. It never deletes your rows, so you can run it again at any time.
 
-The Funnel tab counts students per event at each step: Interested, Registered, Applied, Selected, Not selected and Stopped. It fills itself. Do not type in it. The Progress tab has one row per student (see step 7). The Programs tab has one row per student and program: name, roll number, program, status and proof link.
+The Funnel tab counts students per event at each step: Interested, Registered, Applied, Selected, Not selected and Stopped. It fills itself. Do not type in it. The Progress tab has one row per student (see step 7). The Programs tab has one row per student and program: name, roll number, program, status, proof link, email and mobile number.
 
 ## Step 3. Publish the web app
 

@@ -7,7 +7,7 @@ import { fakeGoogle, ist } from './helpers/google.mjs';
 
 const schema = loadSchema();
 const TABS = schema.TABS;
-const FUNCTIONS = ['doPost', 'makeSessionToken_', 'checkSessionToken_', 'usernameFrom_'];
+const FUNCTIONS = ['doPost', 'makeSessionToken_', 'checkSessionToken_', 'usernameFrom_', 'phoneFrom_'];
 
 function eventRow(id, name, status = 'active') {
   const row = Object.fromEntries(TABS.Events.map((c) => [c, '']));
@@ -37,6 +37,7 @@ function setup(props = {}) {
 const GOOD_PROFILE = {
   name: 'Asha Rao',
   roll_no: '22cs041',
+  phone: '+91 98765 43210',
   branch: 'CSE',
   year: '2',
   tracks: ['open-source', 'coding', 'chess'],
@@ -77,6 +78,16 @@ test('a signed session token names its email, and a changed or old token fails',
   assert.deepEqual(JSON.parse(gs.doPost({ postData: { contents: '{not json' } }).text), { ok: false, problems: ['The request was not valid.'] });
 });
 
+test('mobile numbers become digits only, and wrong ones are refused', () => {
+  const { gs, as, rowsOf } = setup();
+  for (const ok of ['9876543210', '+91 98765 43210', '09876543210', '91-9876543210']) assert.equal(gs.phoneFrom_(ok), '9876543210', ok);
+  assert.equal(gs.phoneFrom_('+977 981-2345678'), '9779812345678');
+  for (const bad of ['', undefined, '12345', '1234567890', '98765432101', '+91 12345 67890', '98765abcde']) assert.equal(gs.phoneFrom_(bad), '', String(bad));
+  const asha = as('asha@college.example');
+  assert.equal(asha('signup', { profile: { ...GOOD_PROFILE, phone: '+977 9812345678' } }).student.phone, '+9779812345678');
+  assert.equal(rowsOf('Students')[0].phone, '9779812345678');
+});
+
 test('profile links become usernames', () => {
   const { gs } = setup();
   assert.equal(gs.usernameFrom_('https://github.com/asharao'), 'asharao');
@@ -93,7 +104,7 @@ test('sign-up checks the form and keeps level, mentor and join date on updates',
 
   const bad = asha('signup', { profile: { name: 'A', roll_no: '22 CS 041!', year: 9, tracks: ['chess'], github: 'bad name', consent: false } });
   assert.equal(bad.ok, false);
-  for (const words of ['full name', 'roll number', 'year', 'github username', 'Tick the box']) {
+  for (const words of ['full name', 'roll number', 'mobile number', 'year', 'github username', 'Tick the box']) {
     assert.ok(bad.problems.some((p) => p.includes(words)), `missing problem: ${words}`);
   }
   assert.equal(rowsOf('Students').length, 0, 'a bad form saves nothing');
@@ -134,7 +145,7 @@ test('sign-up checks the form and keeps level, mentor and join date on updates',
 test('the short Join form saves the programs too, and keeps old columns it does not ask for', () => {
   const { as, rowsOf } = setup();
   const asha = as('asha@college.example');
-  const short = { name: 'Asha Rao', roll_no: '22CS041', github: '', consent: true };
+  const short = { name: 'Asha Rao', roll_no: '22CS041', phone: '9876543210', github: '', consent: true };
 
   const bad = asha('signup', { profile: short, programs: [{ event_id: 'gsoc', status: 'registered' }, { event_id: 'icpc', status: '' }] });
   assert.equal(bad.ok, false);

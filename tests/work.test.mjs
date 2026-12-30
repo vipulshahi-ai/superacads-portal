@@ -171,7 +171,7 @@ test('the Programs tab shows name, program and status from the right columns', (
   const tabs = Object.fromEntries(['Students', 'Registrations', 'Work', 'Events'].map((n) => [n, fakeSheet(n, [TABS[n]])]));
   const gs = loadAppsScript(fakeGoogle({}).globals, ['addProgramsTab_']);
   gs.addProgramsTab_({ getSheetByName: (n) => tabs[n] || null, insertSheet: () => programs });
-  assert.deepEqual([...headers], ['name', 'roll_no', 'program', 'status', 'updated_on', 'proof_link', 'github', 'merged_prs', 'email']);
+  assert.deepEqual([...headers], ['name', 'roll_no', 'program', 'status', 'updated_on', 'proof_link', 'github', 'merged_prs', 'email', 'phone']);
   assert.equal(formulas.A2, '=ARRAYFORMULA(IF(Registrations!$B$2:$B="",,IFERROR(VLOOKUP(Registrations!$B$2:$B, {Students!$A$2:$A, Students!$B$2:$B}, 2, FALSE), "")))');
   assert.equal(formulas.C2, '=ARRAYFORMULA(IF(Registrations!$B$2:$B="",,IFERROR(VLOOKUP(Registrations!$C$2:$C, {Events!$A$2:$A, Events!$B$2:$B}, 2, FALSE), "")))');
   assert.equal(formulas.D2, '=ARRAYFORMULA(IF(Registrations!$B$2:$B="",,Registrations!$D$2:$D))');
