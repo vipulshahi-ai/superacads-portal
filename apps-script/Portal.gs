@@ -3,7 +3,7 @@
  *
  * The website sends POST requests with a JSON body: { route, token, ... }
  *   route "me"        the student's profile and the events they track
- *   route "signup"    creates or updates the student's profile
+ *   route "signup"    creates or updates the student's profile, and the status of the programs they picked
  *   route "register"  sets the student's status for one event
  *   routes "addwork" and "removework" are in Work.gs
  *   routes "firstpassword", "login" and "setpassword" are in Login.gs
@@ -42,7 +42,7 @@ function doPost(e) {
     if (route === 'setpassword') return json_(setPassword_(body));
     const email = checkSessionToken_(body.token);
     if (route === 'me') return json_(myData_(email));
-    if (route === 'signup') return json_(signUp_(email, body.profile || {}));
+    if (route === 'signup') return json_(signUp_(email, body.profile || {}, body.programs));
     if (route === 'register') return json_(setRegistration_(email, body.registration || {}));
     if (route === 'addwork') return json_(addWork_(email, body.work || {}));
     if (route === 'removework') return json_(removeWork_(email, body.work_id));
@@ -176,43 +176,62 @@ function escapeHtml_(value) {
 
 /* ---------------------------------------------------------------- sign-up */
 
-function signUp_(email, input) {
+/**
+ * Saves the Join form. `programs` is optional: [{ event_id, status }], one for each program the student
+ * told us about. Everything is checked first, so a wrong form saves nothing.
+ */
+function signUp_(email, input, programs) {
   if (!emailAllowed_(email)) return { ok: false, problems: ['Please sign up with your university email.'] };
   const cleaned = cleanProfile_(input);
-  if (cleaned.problems.length) return { ok: false, problems: cleaned.problems };
+  const chosen = (Array.isArray(programs) ? programs : []).slice(0, 10).map((p) => cleanRegistration_(p || {}));
+  const problems = chosen.reduce((all, c) => all.concat(c.problems), cleaned.problems);
+  if (problems.length) return { ok: false, problems: problems };
+  const saved = saveProfile_(email, cleaned.profile);
+  chosen.forEach((c) => saveRegistration_(email, c));
+  return saved;
+}
+
+function saveProfile_(email, profile) {
   return withLock_(() => {
     const table = table_('Students');
     const index = findRowIndex_(table, (r) => r.email.toLowerCase() === email);
     const old = index === -1 ? null : recordAt_(table, index);
     const fresh = { level: 'Explorer', mentor_email: '', joined_on: today_() };
     // Students can change their profile, never their level, mentor or join date.
-    const record = Object.assign({}, old || fresh, cleaned.profile, { email: email });
+    const record = Object.assign({}, old || fresh, profile, { email: email });
+    if (record.year) record.year = Number(record.year);
     saveRecord_(table, index, record);
     log_(email, old ? 'update profile' : 'sign up', record.tracks);
     return { ok: true, created: !old, student: studentView_(record) };
   });
 }
 
-/** Cleans the sign-up form. Returns { profile, problems } with problems in simple English. */
+/**
+ * Cleans the sign-up form. Returns { profile, problems } with problems in simple English.
+ * The Join form asks only for name, roll number, GitHub and consent. The other columns are optional:
+ * one that the form does not send is left out here, so the sheet keeps its old value.
+ */
 function cleanProfile_(input) {
   const problems = [];
   const text = (v, max) => String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
-  const tracksIn = Array.isArray(input.tracks) ? input.tracks : String(input.tracks || '').split(',');
-  const tracks = TRACKS.filter((t) => tracksIn.map((x) => String(x).trim()).indexOf(t) !== -1);
+  const has = (key) => input[key] !== undefined && input[key] !== null;
   const profile = {
     name: text(input.name, 80),
     roll_no: text(input.roll_no, 20).toUpperCase(),
-    branch: text(input.branch, 40),
-    year: Number(input.year),
-    tracks: tracks.join(', '),
     consent: input.consent === true || input.consent === 'yes' ? 'yes' : 'no',
   };
   if (profile.name.length < 2) problems.push('Type your full name.');
   if (!/^[A-Z0-9][A-Z0-9/-]{2,19}$/.test(profile.roll_no)) problems.push('Type your roll number. Use letters, numbers, / or -.');
-  if (!profile.branch) problems.push('Type your branch.');
-  if (!(Number.isInteger(profile.year) && profile.year >= 1 && profile.year <= 5)) problems.push('Pick your year: 1 to 5.');
-  if (!tracks.length) problems.push('Pick at least one track.');
-  Object.keys(USERNAME_RULES).forEach((site) => {
+  if (has('branch')) profile.branch = text(input.branch, 40);
+  if (has('year') && input.year !== '') {
+    profile.year = Number(input.year);
+    if (!(Number.isInteger(profile.year) && profile.year >= 1 && profile.year <= 5)) problems.push('Pick your year: 1 to 5.');
+  }
+  if (has('tracks')) {
+    const tracksIn = (Array.isArray(input.tracks) ? input.tracks : String(input.tracks).split(',')).map((t) => String(t).trim());
+    profile.tracks = TRACKS.filter((t) => tracksIn.indexOf(t) !== -1).join(', ');
+  }
+  Object.keys(USERNAME_RULES).filter(has).forEach((site) => {
     const name = usernameFrom_(input[site]);
     if (name && !USERNAME_RULES[site].test(name)) problems.push(`Check your ${site} username.`);
     profile[site] = name;
@@ -265,6 +284,12 @@ function studentView_(r) {
 
 /** Sets one event's status for the student: interested, registered, applied, selected, not selected or withdrawn. */
 function setRegistration_(email, input) {
+  const cleaned = cleanRegistration_(input);
+  return cleaned.problems.length ? { ok: false, problems: cleaned.problems } : saveRegistration_(email, cleaned);
+}
+
+/** Checks one event and status. proof is null when the form did not send a proof link. */
+function cleanRegistration_(input) {
   const eventId = String(input.event_id || '').trim();
   const status = String(input.status || '').trim().toLowerCase();
   const hasProof = Object.prototype.hasOwnProperty.call(input, 'proof_link');
@@ -274,8 +299,13 @@ function setRegistration_(email, input) {
   if (!event) problems.push('This event is not on the calendar.');
   if (CHOICES.Registrations.status.indexOf(status) === -1) problems.push('Pick a status from the list.');
   if (proof && (!/^https:\/\/\S+$/.test(proof) || proof.length > MAX_TEXT)) problems.push('The proof link must start with https://');
-  if (problems.length) return { ok: false, problems: problems };
+  return { event: event, eventId: eventId, status: status, proof: hasProof ? proof : null, problems: problems };
+}
 
+function saveRegistration_(email, cleaned) {
+  const event = cleaned.event;
+  const eventId = cleaned.eventId;
+  const status = cleaned.status;
   return withLock_(() => {
     const students = table_('Students');
     const si = findRowIndex_(students, (r) => r.email.toLowerCase() === email);
@@ -288,7 +318,7 @@ function setRegistration_(email, input) {
       email: email,
       event_id: eventId,
       status: status,
-      proof_link: hasProof ? proof : base.proof_link,
+      proof_link: cleaned.proof === null ? base.proof_link : cleaned.proof,
       updated_on: today_(),
     });
     saveRecord_(table, index, record);

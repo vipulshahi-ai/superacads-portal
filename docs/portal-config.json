@@ -1,3 +1,4 @@
 {
-  "events_api_url": "https://script.google.com/macros/s/AKfycbyx40L4zvciQ_NibAWrXwABO-tBLPXyJx-2I82h5hPgX7W2_xg-vtQE2znNVz5QClGI/exec"
+  "events_api_url": "https://script.google.com/macros/s/AKfycbyx40L4zvciQ_NibAWrXwABO-tBLPXyJx-2I82h5hPgX7W2_xg-vtQE2znNVz5QClGI/exec",
+  "join_programs": ["swoc", "woc6"]
 }

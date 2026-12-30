@@ -93,7 +93,7 @@ test('sign-up checks the form and keeps level, mentor and join date on updates',
 
   const bad = asha('signup', { profile: { name: 'A', roll_no: '22 CS 041!', year: 9, tracks: ['chess'], github: 'bad name', consent: false } });
   assert.equal(bad.ok, false);
-  for (const words of ['full name', 'roll number', 'branch', 'year', 'one track', 'github username', 'Tick the box']) {
+  for (const words of ['full name', 'roll number', 'year', 'github username', 'Tick the box']) {
     assert.ok(bad.problems.some((p) => p.includes(words)), `missing problem: ${words}`);
   }
   assert.equal(rowsOf('Students').length, 0, 'a bad form saves nothing');
@@ -129,6 +129,28 @@ test('sign-up checks the form and keeps level, mentor and join date on updates',
   assert.equal(row.level, 'Builder', 'students cannot change their level');
   assert.equal(row.mentor_email, 'mentor@college.example', 'students cannot change their mentor');
   assert.deepEqual(rowsOf('Log').map((r) => r.action), ['sign up', 'update profile']);
+});
+
+test('the short Join form saves the programs too, and keeps old columns it does not ask for', () => {
+  const { as, rowsOf } = setup();
+  const asha = as('asha@college.example');
+  const short = { name: 'Asha Rao', roll_no: '22CS041', github: '', consent: true };
+
+  const bad = asha('signup', { profile: short, programs: [{ event_id: 'gsoc', status: 'registered' }, { event_id: 'icpc', status: '' }] });
+  assert.equal(bad.ok, false);
+  assert.match(bad.problems.join(' '), /Pick a status/);
+  assert.equal(rowsOf('Students').length + rowsOf('Registrations').length, 0, 'one wrong program saves nothing');
+
+  const good = asha('signup', { profile: short, programs: [{ event_id: 'gsoc', status: 'registered' }, { event_id: 'icpc', status: 'selected' }] });
+  assert.equal(good.ok, true);
+  assert.equal(good.created, true);
+  assert.deepEqual(rowsOf('Registrations').map((r) => [r.reg_id, r.status]), [['gsoc-22cs041', 'registered'], ['icpc-22cs041', 'selected']]);
+
+  asha('signup', { profile: GOOD_PROFILE });
+  asha('signup', { profile: { ...short, github: 'asharao' }, programs: [{ event_id: 'gsoc', status: 'selected' }] });
+  const [row] = rowsOf('Students');
+  assert.deepEqual([row.branch, row.year, row.tracks, row.leetcode, row.github], ['CSE', 2, 'open-source, coding', 'asharao', 'asharao']);
+  assert.deepEqual(rowsOf('Registrations').map((r) => r.status), ['selected', 'selected'], 'one row per program');
 });
 
 test('sign-up can be limited to university emails', () => {

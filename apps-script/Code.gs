@@ -249,6 +249,7 @@ function setupTabs() {
   addDaysLeftFormula_(ss.getSheetByName('Stages'));
   addFunnelTab_(ss);
   addProgressTab_(ss);
+  addProgramsTab_(ss);
   ss.getSheetByName('Logins').hideSheet();
   clearCache_();
   notify_('SuperAcads tabs are ready.');
