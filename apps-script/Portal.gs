@@ -181,7 +181,7 @@ function escapeHtml_(value) {
  * told us about. Everything is checked first, so a wrong form saves nothing.
  */
 function signUp_(email, input, programs) {
-  if (!emailAllowed_(email)) return { ok: false, problems: ['Please sign up with your university email.'] };
+  if (!emailAllowed_(email)) return { ok: false, problems: ['Please sign up with your university or college email.'] };
   const cleaned = cleanProfile_(input);
   const chosen = (Array.isArray(programs) ? programs : []).slice(0, 10).map((p) => cleanRegistration_(p || {}));
   const problems = chosen.reduce((all, c) => all.concat(c.problems), cleaned.problems);
