@@ -4,7 +4,7 @@ The SuperAcads portal helps our students find programs and contests, see the day
 
 **Phase 1 (this code):** a public calendar of 40 events with the days left, a page for each event with a playbook, and a Google Sheet as the database. Students join, then track each event on **My events**: Interested, Registered, Applied, then Selected or Not selected. They also add their work, certificates and awards. The portal finds their merged pull requests on GitHub every day.
 
-Students sign in with their university email. The first time, the portal emails them a first password, and then they choose their own (see [SETUP.md](SETUP.md), step 5).
+Students sign in with their university or college email. The first time, the portal emails them a first password, and then they choose their own (see [SETUP.md](SETUP.md), step 5).
 
 ## How the parts fit
 

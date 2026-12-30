@@ -72,7 +72,7 @@ GitHub Pages works for a private repo only on a paid plan (GitHub Pro, Team or E
 
 Do this after the website has the web app URL (step 3).
 
-1. Open the website and click **Join**. Click **Email me a first password** and type your university email.
+1. Open the website and click **Join**. Click **Email me a first password** and type your university or college email.
 2. Open the email. Sign in with the first password. Then choose your own password.
 3. Fill the Join form and pick a status for one program. Then change that status in My events.
 4. Look at the sheet. The Students and Registrations tabs have the new rows, and the Funnel tab counts them.

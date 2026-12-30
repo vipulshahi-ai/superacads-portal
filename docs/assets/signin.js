@@ -73,7 +73,7 @@ function renderLogin(box, config, { message, email } = {}) {
   stepForm(box, {
     title: 'Sign in',
     message,
-    fields: [field('University email', user), field('Password', password)],
+    fields: [field('University or college email', user), field('Password', password)],
     button: 'Sign in',
     check: () => (user.value.trim() && password.value ? '' : 'Type your email and your password.'),
     send: () => callApi(config, 'login', { email: user.value, password: password.value }),
@@ -88,9 +88,9 @@ function renderAsk(box, config, email) {
   stepForm(box, {
     title: 'Get a first password',
     intro: 'We email you a first password. You use it once, then you choose your own.',
-    fields: [field('University email', user)],
+    fields: [field('University or college email', user)],
     button: 'Email me a first password',
-    check: () => (user.value.trim() ? '' : 'Type your full university email.'),
+    check: () => (user.value.trim() ? '' : 'Type your full university or college email.'),
     send: () => callApi(config, 'firstpassword', { email: user.value }),
     onDone: (answer) => renderLogin(box, config, {
       email: user.value,
@@ -108,7 +108,7 @@ function renderChoose(box, config, ticket, email) {
   stepForm(box, {
     title: 'Choose your own password',
     fields: [
-      field('University email', user),
+      field('University or college email', user),
       field('New password', first, 'Use at least 8 letters, numbers or signs. Do not reuse your email password.'),
       field('Type it again', again),
     ],

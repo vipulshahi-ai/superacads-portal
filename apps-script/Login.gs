@@ -38,10 +38,10 @@ const COMMON_PASSWORDS = ['password', 'password1', 'password123', '12345678', '1
 /** Emails a first password. The answer never says if the email already has an account. */
 function firstPassword_(body) {
   const email = loginEmail_(body.email);
-  if (!email) return problem_('Type your full university email.');
+  if (!email) return problem_('Type your full university or college email.');
   // Without a domain list, anyone could make this account send email to any address.
   if (!studentDomains_().length) return problem_('Sign-in is not ready yet. Please try again later.');
-  if (!emailAllowed_(email)) return problem_('Please use your university email.');
+  if (!emailAllowed_(email)) return problem_('Please use your university or college email.');
   if (!underLimit_('mail:' + email, MAX_MAILS_PER_EMAIL, 3600)) return problem_('We already sent you 3 emails. Check your inbox and spam folder, or try again in 1 hour.');
   if (!underLimit_('mail-all', MAX_MAILS_PER_HOUR, 3600) || MailApp.getRemainingDailyQuota() <= MAIL_RESERVE) {
     return problem_('Too many students are joining right now. Please try again later.');

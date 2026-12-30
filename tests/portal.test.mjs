@@ -166,7 +166,7 @@ test('the short Join form saves the programs too, and keeps old columns it does 
 
 test('sign-up can be limited to university emails', () => {
   const { as } = setup({ STUDENT_EMAIL_DOMAINS: '@college.example' });
-  assert.match(as('asha@personal.example')('signup', { profile: GOOD_PROFILE }).problems[0], /university email/);
+  assert.match(as('asha@personal.example')('signup', { profile: GOOD_PROFILE }).problems[0], /university or college email/);
   assert.equal(as('asha@college.example')('signup', { profile: GOOD_PROFILE }).ok, true);
 });
 

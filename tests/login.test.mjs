@@ -69,9 +69,9 @@ test('forgot password: the old one works until a new one is saved, then old sess
 
 test('only listed domains get email, and no list means no email', () => {
   const a = setup();
-  assert.match(text(a.post('firstpassword', { email: 'x@gmail.example' })), /university email/);
-  assert.match(text(a.post('firstpassword', { email: 'x@evil-college.example' })), /university email/);
-  assert.match(text(a.post('firstpassword', { email: 'a@b.example,x@college.example' })), /full university email|university email/);
+  assert.match(text(a.post('firstpassword', { email: 'x@gmail.example' })), /university or college email/);
+  assert.match(text(a.post('firstpassword', { email: 'x@evil-college.example' })), /university or college email/);
+  assert.match(text(a.post('firstpassword', { email: 'a@b.example,x@college.example' })), /full university or college email|university or college email/);
   assert.equal(a.mails.length, 0);
   assert.equal(a.post('firstpassword', { email: 'x@old.example' }).ok, true);
   const b = setup({});
