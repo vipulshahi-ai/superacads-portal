@@ -30,7 +30,7 @@ const TRACKS = ['open-source', 'coding', 'hackathons', 'data-ai', 'quant', 'rese
 const TABS = {
   Events: ['event_id', 'name', 'track', 'website', 'who_can_apply', 'team_min', 'team_max', 'money', 'summary', 'playbook_link', 'owner', 'status'],
   Stages: ['stage_id', 'event_id', 'stage', 'label', 'opens_on', 'closes_on', 'date_status', 'source_link', 'checked_on', 'days_left'],
-  Students: ['email', 'name', 'roll_no', 'branch', 'year', 'tracks', 'github', 'codeforces', 'kaggle', 'leetcode', 'mentor_email', 'level', 'joined_on', 'consent'],
+  Students: ['email', 'name', 'roll_no', 'branch', 'year', 'tracks', 'github', 'codeforces', 'kaggle', 'leetcode', 'mentor_email', 'level', 'joined_on', 'consent', 'phone'],
   Mentors: ['email', 'name', 'type', 'tracks', 'max_mentees'],
   Registrations: ['reg_id', 'email', 'event_id', 'status', 'proof_link', 'team_id', 'updated_on'],
   Teams: ['team_id', 'event_id', 'team_name', 'member_emails', 'captain', 'coach_email', 'status'],
@@ -88,7 +88,7 @@ const DATETIME_COLUMNS = {
 
 // Kept as text, so Sheets does not turn 007 into 7 or 12E5 into 1200000.
 // Add a column only if its values always start with a letter or a number: safeCell_ marks the others with '.
-const TEXT_COLUMNS = { Students: ['roll_no', 'github'] };
+const TEXT_COLUMNS = { Students: ['roll_no', 'github', 'phone'] };
 
 // Tabs whose event_id must match a row in Events.
 const EVENT_ID_TABS = ['Stages', 'Registrations', 'Teams', 'Work'];
@@ -130,6 +130,7 @@ const COLUMN_NOTES = {
     mentor_email: 'Email of the mentor from the Mentors tab.',
     level: 'Explorer, Builder, Achiever or Mentor.',
     consent: 'yes = the student agreed that mentors can see this data.',
+    phone: 'Mobile number, digits only. 10 digits = India. More digits = with the country code. Do not share it outside SuperAcads.',
   },
   Registrations: {
     reg_id: 'Short id. Example: gsoc-22cs041.',

@@ -65,6 +65,7 @@ function renderForm(config, data, me) {
   const inputs = {
     name: el('input', { name: 'name', required: true, maxlength: 80, autocomplete: 'name', value: s.name || '' }),
     roll_no: el('input', { name: 'roll_no', required: true, maxlength: 20, autocomplete: 'off', autocapitalize: 'characters', value: s.roll_no || '' }),
+    phone: el('input', { name: 'phone', type: 'tel', inputmode: 'tel', required: true, maxlength: 25, autocomplete: 'tel', value: s.phone || '' }),
     github: el('input', { name: 'github', maxlength: 80, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', value: s.github || '' }),
   };
   const programs = programFields(config, data, me.registrations || []);
@@ -78,6 +79,7 @@ function renderForm(config, data, me) {
       el('button', { type: 'button', className: 'link', onclick: signOut }, 'Sign out')),
     field('Full name', inputs.name),
     field('Roll number', inputs.roll_no),
+    field('Mobile number', inputs.phone, '10 digits. If it is not an Indian number, start with + and the country code.'),
     field('GitHub username', inputs.github, 'No account yet? Leave it empty and add it later. We use it to find your merged pull requests.'),
     programs.node,
     el('label', { className: 'check consent' }, consent,
@@ -92,6 +94,7 @@ function renderForm(config, data, me) {
     const profile = {
       name: inputs.name.value,
       roll_no: inputs.roll_no.value,
+      phone: inputs.phone.value,
       github: inputs.github.value,
       consent: consent.checked,
     };

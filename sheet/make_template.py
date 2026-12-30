@@ -59,7 +59,7 @@ TAB_GUIDE = {
 
 # One made-up row per private tab, to show the format. Not real people.
 EXAMPLES = {
-    "Students": ["student@college.example", "Asha Rao", "22CS041", "CSE", 2, "open-source, coding", "asharao", "asha_rao", "asharao", "asharao", "mentor@college.example", "Explorer", "2027-01-08", "yes"],
+    "Students": ["student@college.example", "Asha Rao", "22CS041", "CSE", 2, "open-source, coding", "asharao", "asha_rao", "asharao", "asharao", "mentor@college.example", "Explorer", "2027-01-08", "yes", "9000000000"],
     "Mentors": ["mentor@college.example", "R. Mehta", "faculty", "open-source, research", 8],
     "Registrations": ["gsoc-22cs041", "student@college.example", "gsoc", "interested", "https://summerofcode.withgoogle.com/", "", "2027-01-08"],
     "Teams": ["icpc-t01", "icpc", "Byte Club", "a@college.example, b@college.example, c@college.example", "a@college.example", "coach@college.example", "forming"],

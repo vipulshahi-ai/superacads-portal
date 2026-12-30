@@ -333,6 +333,7 @@ function addProgramsTab_(ss) {
     ['github', student('github')],
     ['merged_prs', perRow(prs)],
     ['email', perRow(email)],
+    ['phone', student('phone')],
   ];
   sheet.clearContents();
   sheet.getRange(1, 1, 1, columns.length).setValues([columns.map((c) => c[0])]).setFontWeight('bold').setBackground('#eef0f3');
