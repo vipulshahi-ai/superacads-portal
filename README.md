@@ -53,6 +53,8 @@ Follow [SETUP.md](SETUP.md). It takes about 30 minutes.
 | Add a template | Add a row with kind `template` and no link. Add `docs/templates/(resource_id).md`. Run `npm run build` and commit. |
 | Give a student a mentor or a level | Edit `mentor_email` or `level` in Students. Students cannot change these. |
 | See how many students are at each step | Open the Funnel tab. |
+| See who registered and who got selected | Open the Programs tab. |
+| Change the programs on the Join form | Edit `join_programs` in `docs/portal-config.json`. |
 | See how one student is doing | Open the Progress tab. |
 | Check work and certificates | In the Work tab, open the link. Then pick `mentor` or `not accepted` in `checked_by`. |
 

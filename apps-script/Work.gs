@@ -306,3 +306,39 @@ function addProgressTab_(ss) {
   sheet.getRange(2, columns.length, Math.max(sheet.getMaxRows() - 1, 1), 1).setNumberFormat('yyyy-mm-dd');
   sheet.getRange(1, 1).setNote('Made by "Set up tabs". One row per student. Do not type here. "selected" is what the student told us: check the proof_link in Registrations.');
 }
+
+/**
+ * The Programs tab answers "who registered and who got selected": one row per student and program,
+ * in the same order as the Registrations tab. Formulas fill it, so it is rebuilt each time "Set up tabs" runs.
+ */
+function addProgramsTab_(ss) {
+  const sheet = ss.getSheetByName('Programs') || ss.insertSheet('Programs');
+  const range = (tab, header) => {
+    const c = columnLetter_(headerRow_(ss.getSheetByName(tab)).indexOf(header) + 1);
+    return `${tab}!$${c}$2:$${c}`;
+  };
+  const email = range('Registrations', 'email');
+  const perRow = (formula) => `=ARRAYFORMULA(IF(${email}="",,${formula}))`;
+  const look = (key, tab, id, header) => perRow(`IFERROR(VLOOKUP(${key}, {${range(tab, id)}, ${range(tab, header)}}, 2, FALSE), "")`);
+  const student = (header) => look(email, 'Students', 'email', header);
+  const prs = ['auto', 'mentor']
+    .map((by) => `COUNTIFS(${range('Work', 'email')}, ${email}, ${range('Work', 'type')}, "PR", ${range('Work', 'checked_by')}, "${by}")`).join('+');
+  const columns = [
+    ['name', student('name')],
+    ['roll_no', student('roll_no')],
+    ['program', look(range('Registrations', 'event_id'), 'Events', 'event_id', 'name')],
+    ['status', perRow(range('Registrations', 'status'))],
+    ['updated_on', perRow(range('Registrations', 'updated_on'))],
+    ['proof_link', perRow(range('Registrations', 'proof_link'))],
+    ['github', student('github')],
+    ['merged_prs', perRow(prs)],
+    ['email', perRow(email)],
+  ];
+  sheet.clearContents();
+  sheet.getRange(1, 1, 1, columns.length).setValues([columns.map((c) => c[0])]).setFontWeight('bold').setBackground('#eef0f3');
+  sheet.setFrozenRows(1);
+  columns.forEach((c, i) => { sheet.getRange(`${columnLetter_(i + 1)}2`).setFormula(c[1]); });
+  const dates = columns.findIndex((c) => c[0] === 'updated_on') + 1;
+  sheet.getRange(2, dates, Math.max(sheet.getMaxRows() - 1, 1), 1).setNumberFormat('yyyy-mm-dd');
+  sheet.getRange(1, 1).setNote('Made by "Set up tabs". One row per student and program. Do not type here. The status is what the student told us. merged_prs counts all their merged pull requests, not only this program.');
+}

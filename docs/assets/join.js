@@ -1,16 +1,11 @@
 // Join page: the student's sign-up form, and later the place to edit the profile.
 
-import { TRACKS } from './deadlines.js';
-import { el, loadConfig } from './data.js';
-import { callApi, getSession, signOut, takeSessionFromLink } from './api.js';
+import { el, loadConfig, loadData } from './data.js';
+import { STATUS_LABELS, callApi, getSession, signOut, takeSessionFromLink } from './api.js';
 import { renderSignIn } from './signin.js';
 
-const PROFILE_SITES = [
-  ['github', 'GitHub'],
-  ['codeforces', 'Codeforces'],
-  ['kaggle', 'Kaggle'],
-  ['leetcode', 'LeetCode'],
-];
+// portal-config.json can change this list with "join_programs".
+const DEFAULT_PROGRAMS = ['swoc', 'woc6'];
 
 const box = () => document.getElementById('join');
 
@@ -27,44 +22,67 @@ function problemsBox(problems) {
     el('ul', {}, problems.map((p) => el('li', {}, p))));
 }
 
-function renderForm(config, email, student) {
+/** The programs the form always shows, then a place to pick one more. */
+function programFields(config, data, registrations) {
+  const status = new Map(registrations.map((r) => [r.event_id, r.status]));
+  const events = (data.events || []).filter((e) => e.status !== 'hidden');
+  const main = (config.join_programs || DEFAULT_PROGRAMS).map((id) => events.find((e) => e.event_id === id)).filter(Boolean);
+  const others = events
+    .filter((e) => e.track === 'open-source' && !main.includes(e) && !status.has(e.event_id))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  // "Not registered yet" saves nothing, so a student who already has a status does not see it.
+  const statusSelect = (label, value) => el('select', { 'aria-label': label },
+    value ? null : el('option', { value: '' }, 'Not registered yet'),
+    Object.entries(STATUS_LABELS).map(([key, text]) => el('option', { value: key, selected: key === value }, text)));
+
+  const rows = main.map((e) => ({ event: e, old: status.get(e.event_id) || '', select: statusSelect(`Status for ${e.name}`, status.get(e.event_id)) }));
+  const other = el('select', { 'aria-label': 'Another program' },
+    el('option', { value: '' }, 'Pick another program'),
+    others.map((e) => el('option', { value: e.event_id }, e.name)));
+  const otherStatus = el('select', { 'aria-label': 'Status for the other program' },
+    el('option', { value: '' }, 'Pick your status'),
+    Object.entries(STATUS_LABELS).map(([key, text]) => el('option', { value: key }, text)));
+
+  return {
+    node: el('fieldset', { className: 'field' },
+      el('legend', { className: 'field-label' }, 'Your programs'),
+      el('p', { className: 'hint' }, 'Did you register? Did they select you? Pick your status now. Come back and change it when it changes.'),
+      rows.map((r) => field(r.event.name, r.select)),
+      others.length ? el('div', { className: 'field' },
+        el('span', { className: 'field-label' }, 'Another program (you can skip it)'), other, otherStatus) : null),
+    /** Only what changed: [{ event_id, status }]. */
+    changes: () => [
+      ...rows.filter((r) => r.select.value && r.select.value !== r.old).map((r) => ({ event_id: r.event.event_id, status: r.select.value })),
+      ...(other.value ? [{ event_id: other.value, status: otherStatus.value }] : []),
+    ],
+  };
+}
+
+function renderForm(config, data, me) {
+  const student = me.signed_up ? me.student : null;
   const s = student || {};
   const inputs = {
     name: el('input', { name: 'name', required: true, maxlength: 80, autocomplete: 'name', value: s.name || '' }),
-    roll_no: el('input', { name: 'roll_no', required: true, maxlength: 20, value: s.roll_no || '' }),
-    branch: el('input', { name: 'branch', required: true, maxlength: 40, value: s.branch || '' }),
-    year: el('select', { name: 'year', required: true },
-      el('option', { value: '' }, 'Pick your year'),
-      [1, 2, 3, 4, 5].map((y) => el('option', { value: String(y), selected: s.year === y }, `Year ${y}`))),
+    roll_no: el('input', { name: 'roll_no', required: true, maxlength: 20, autocomplete: 'off', autocapitalize: 'characters', value: s.roll_no || '' }),
+    github: el('input', { name: 'github', maxlength: 80, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', value: s.github || '' }),
   };
-  const trackBoxes = Object.entries(TRACKS).map(([key, label]) =>
-    el('input', { type: 'checkbox', name: 'tracks', value: key, checked: (s.tracks || []).includes(key), 'aria-label': label }));
-  const sites = Object.fromEntries(PROFILE_SITES.map(([key]) =>
-    [key, el('input', { name: key, maxlength: 80, autocomplete: 'off', value: s[key] || '' })]));
+  const programs = programFields(config, data, me.registrations || []);
   const consent = el('input', { type: 'checkbox', name: 'consent', checked: Boolean(student) });
   const message = el('div', { 'aria-live': 'polite' });
-  const save = el('button', { type: 'submit', className: 'button' }, student ? 'Save my profile' : 'Join SuperAcads');
+  const save = el('button', { type: 'submit', className: 'button' }, student ? 'Save' : 'Join SuperAcads');
 
   const form = el('form', { className: 'panel form', novalidate: true },
     el('h1', {}, student ? 'My profile' : 'Join SuperAcads'),
-    el('p', { className: 'meta' }, `Signed in as ${email}. `,
+    el('p', { className: 'meta' }, `Signed in as ${me.email}. `,
       el('button', { type: 'button', className: 'link', onclick: signOut }, 'Sign out')),
-    message,
     field('Full name', inputs.name),
-    field('Roll number', inputs.roll_no, 'Example: 22CS041'),
-    field('Branch', inputs.branch, 'Example: CSE'),
-    field('Year of study', inputs.year),
-    el('fieldset', { className: 'field' },
-      el('legend', { className: 'field-label' }, 'Tracks you want to follow'),
-      el('div', { className: 'checks' }, trackBoxes.map((input, i) =>
-        el('label', { className: 'check' }, input, Object.values(TRACKS)[i])))),
-    el('fieldset', { className: 'field' },
-      el('legend', { className: 'field-label' }, 'Your profiles (you can skip these)'),
-      el('p', { className: 'hint' }, 'Type your username, or paste the link to your profile.'),
-      PROFILE_SITES.map(([key, label]) => field(label, sites[key],
-        key === 'github' ? 'We use it to find your public merged pull requests every day.' : null))),
+    field('Roll number', inputs.roll_no),
+    field('GitHub username', inputs.github, 'No account yet? Leave it empty and add it later. We use it to find your merged pull requests.'),
+    programs.node,
     el('label', { className: 'check consent' }, consent,
       'My mentors and the SuperAcads faculty can see my profile and my progress.'),
+    message,
     el('p', {}, save));
 
   form.addEventListener('submit', async (event) => {
@@ -74,13 +92,10 @@ function renderForm(config, email, student) {
     const profile = {
       name: inputs.name.value,
       roll_no: inputs.roll_no.value,
-      branch: inputs.branch.value,
-      year: inputs.year.value,
-      tracks: trackBoxes.filter((b) => b.checked).map((b) => b.value),
-      ...Object.fromEntries(PROFILE_SITES.map(([key]) => [key, sites[key].value])),
+      github: inputs.github.value,
       consent: consent.checked,
     };
-    const answer = await callApi(config, 'signup', { profile });
+    const answer = await callApi(config, 'signup', { profile, programs: programs.changes() });
     save.disabled = false;
     if (answer.login) return renderSignIn(box(), { message: answer.problems?.[0] });
     if (!answer.ok) {
@@ -89,9 +104,10 @@ function renderForm(config, email, student) {
       return undefined;
     }
     box().replaceChildren(el('section', { className: 'panel' },
-      el('h1', {}, answer.created ? 'Welcome to SuperAcads!' : 'Profile saved'),
-      el('p', {}, answer.created ? 'You are in. Next, pick the events you want to track.' : 'Your changes are saved.'),
+      el('h1', {}, answer.created ? 'Welcome to SuperAcads!' : 'Saved'),
+      el('p', {}, 'We saved your details. In My events you can change a status, add a proof link and add your work.'),
       el('p', {}, el('a', { href: 'me.html', className: 'button' }, 'Go to my events'))));
+    window.scrollTo(0, 0);
     return undefined;
   });
   box().replaceChildren(form);
@@ -101,12 +117,13 @@ async function main() {
   takeSessionFromLink();
   if (!getSession()) return renderSignIn(box());
   const config = await loadConfig();
-  const me = await callApi(config, 'me');
+  // The form still works without the calendar: it only leaves out the programs.
+  const [me, data] = await Promise.all([callApi(config, 'me'), loadData(config).catch(() => ({ events: [] }))]);
   if (!me.ok) {
     if (me.login) return renderSignIn(box(), { message: me.problems?.[0] });
     return box().replaceChildren(el('p', { className: 'notice error' }, (me.problems || []).join(' ')));
   }
-  return renderForm(config, me.email, me.signed_up ? me.student : null);
+  return renderForm(config, data, me);
 }
 
 main();

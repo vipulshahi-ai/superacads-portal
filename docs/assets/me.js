@@ -223,7 +223,7 @@ async function refresh() {
   if (!me.signed_up) {
     return box().replaceChildren(el('section', { className: 'panel' },
       el('h1', {}, 'Join SuperAcads first'),
-      el('p', {}, 'Tell us a little about you. It takes 2 minutes.'),
+      el('p', {}, 'Tell us your name, roll number and programs. It takes 1 minute.'),
       el('p', {}, el('a', { href: 'join.html', className: 'button' }, 'Join SuperAcads'))));
   }
   state.me = me;

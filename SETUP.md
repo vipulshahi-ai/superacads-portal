@@ -41,9 +41,9 @@ You now have 16 tabs. Events and Stages hold 40 events and 68 dates. The ReadMe 
 10. Click **SuperAcads > Check the data**. It says **No problems found**.
 11. Click **SuperAcads > Turn on the daily GitHub check**. Do this once.
 
-"Set up tabs" adds dropdowns, header notes, one days_left formula, and the Funnel and Progress tabs. It sets the sheet to India time. It never deletes your rows, so you can run it again at any time.
+"Set up tabs" adds dropdowns, header notes, one days_left formula, and the Funnel, Progress and Programs tabs. It sets the sheet to India time. It never deletes your rows, so you can run it again at any time.
 
-The Funnel tab counts students per event at each step: Interested, Registered, Applied, Selected, Not selected and Stopped. It fills itself. Do not type in it. The Progress tab has one row per student (see step 7).
+The Funnel tab counts students per event at each step: Interested, Registered, Applied, Selected, Not selected and Stopped. It fills itself. Do not type in it. The Progress tab has one row per student (see step 7). The Programs tab has one row per student and program: name, roll number, program, status and proof link.
 
 ## Step 3. Publish the web app
 
@@ -74,7 +74,7 @@ Do this after the website has the web app URL (step 3).
 
 1. Open the website and click **Join**. Click **Email me a first password** and type your university email.
 2. Open the email. Sign in with the first password. Then choose your own password.
-3. Fill the Join form. Then track an event and change its status.
+3. Fill the Join form and pick a status for one program. Then change that status in My events.
 4. Look at the sheet. The Students and Registrations tabs have the new rows, and the Funnel tab counts them.
 5. Ask one student to do the same. This checks that the emails reach student mailboxes.
 6. In My events, open **Add work or a recognition** and add one link. It shows **Waiting for a mentor**.

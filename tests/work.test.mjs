@@ -158,3 +158,21 @@ test('the Progress tab points its formulas at the right columns', () => {
   assert.doesNotMatch(at('other_work'), /"PR"|"award"/);
   assert.match(at('last_activity'), /\{Registrations!\$B\$2:\$B, Registrations!\$G\$2:\$G; Work!\$B\$2:\$B, Work!\$I\$2:\$I\}/);
 });
+
+test('the Programs tab shows name, program and status from the right columns', () => {
+  const formulas = {};
+  let headers = [];
+  const range = (cell) => {
+    const r = { setValues: (v) => { [headers] = v; return r; }, setFormula: (f) => { formulas[cell] = f; return r; } };
+    for (const name of ['setFontWeight', 'setBackground', 'setNote', 'setNumberFormat']) r[name] = () => r;
+    return r;
+  };
+  const programs = { clearContents() {}, setFrozenRows() {}, getMaxRows: () => 1000, getRange: (cell) => range(cell) };
+  const tabs = Object.fromEntries(['Students', 'Registrations', 'Work', 'Events'].map((n) => [n, fakeSheet(n, [TABS[n]])]));
+  const gs = loadAppsScript(fakeGoogle({}).globals, ['addProgramsTab_']);
+  gs.addProgramsTab_({ getSheetByName: (n) => tabs[n] || null, insertSheet: () => programs });
+  assert.deepEqual([...headers], ['name', 'roll_no', 'program', 'status', 'updated_on', 'proof_link', 'github', 'merged_prs', 'email']);
+  assert.equal(formulas.A2, '=ARRAYFORMULA(IF(Registrations!$B$2:$B="",,IFERROR(VLOOKUP(Registrations!$B$2:$B, {Students!$A$2:$A, Students!$B$2:$B}, 2, FALSE), "")))');
+  assert.equal(formulas.C2, '=ARRAYFORMULA(IF(Registrations!$B$2:$B="",,IFERROR(VLOOKUP(Registrations!$C$2:$C, {Events!$A$2:$A, Events!$B$2:$B}, 2, FALSE), "")))');
+  assert.equal(formulas.D2, '=ARRAYFORMULA(IF(Registrations!$B$2:$B="",,Registrations!$D$2:$D))');
+});

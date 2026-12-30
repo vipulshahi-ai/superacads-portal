@@ -220,6 +220,9 @@ main.narrow { max-width: 720px; }
   .top { flex-wrap: wrap; gap: 4px 16px; }
   .top nav { flex-wrap: wrap; gap: 4px 14px; }
   .intro h1, .event-page h1 { font-size: 24px; }
+  /* 16px stops iPhones from zooming in when a student taps a field. */
+  .form input:not([type='checkbox']), .form select, .tracker-form input, .tracker-form select { font-size: 16px; max-width: 100%; }
+  .form .button { width: 100%; padding: 12px 16px; font-size: 16px; }
 }
 
 /* Resources */

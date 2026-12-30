@@ -221,7 +221,7 @@ def build_readme(wb, schema):
 
     heading("Before you start")
     line("1. Click Extensions > Apps Script. Paste the code from apps-script/Code.gs, Portal.gs, Login.gs and Work.gs. SETUP.md in the repo shows each step.")
-    line("2. Reload this sheet. Click SuperAcads > Set up tabs. Run it once. It also adds the Funnel and Progress tabs.")
+    line("2. Reload this sheet. Click SuperAcads > Set up tabs. Run it once. It also adds the Funnel, Progress and Programs tabs.")
     line("3. Share this sheet only with faculty mentors. Students never get access to this sheet.")
 
     heading("How to edit")
@@ -231,7 +231,7 @@ def build_readme(wb, schema):
         "Type dates as YYYY-MM-DD. Example: 2027-03-15.",
         "Use short ids with lowercase letters, numbers and dashes. Example: gsoc-apply.",
         "Pick values from the dropdowns.",
-        "Do not type in days_left or in the Funnel and Progress tabs. They fill themselves.",
+        "Do not type in days_left or in the Funnel, Progress and Programs tabs. They fill themselves.",
         "To sort, use Data > Create filter view. A filter view keeps the formulas in place.",
         "Never type passwords, API keys or tokens in this sheet.",
     ]:
@@ -248,7 +248,8 @@ def build_readme(wb, schema):
             ws.cell(row=r, column=c, value=v).font = font(bold=c == 1)
         r += 1
     for tab in [("Funnel", "Students per event at each step", "Fills itself", "No"),
-                ("Progress", "Each student's step, work and recognitions", "Fills itself", "No")]:
+                ("Progress", "Each student's step, work and recognitions", "Fills itself", "No"),
+                ("Programs", "Who registered and who got selected, per program", "Fills itself", "No")]:
         for c, v in enumerate(tab, start=1):
             ws.cell(row=r, column=c, value=v).font = font(bold=c == 1)
         r += 1
